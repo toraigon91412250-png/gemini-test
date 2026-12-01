@@ -4112,6 +4112,50 @@ const SKY = {};
       glowMeshes.push(pg);
     }
 
+
+    // ---- 4.5. 剣を握る右手・ガントレット手甲・前腕（画面右下から伸びる一人称グリップ） ----
+    const handGroup = new THREE.Group();
+    handGroup.name = 'SwordRightHand';
+    const gloveMat = trackMat(new THREE.MeshLambertMaterial({ color: 0x4b3426, flatShading: true }));
+    const gloveDark = trackMat(new THREE.MeshLambertMaterial({ color: 0x35241a, flatShading: true }));
+    const bracerMat = trackMat(new THREE.MeshPhongMaterial({ color: 0x6b472c, specular: 0x9a7858, shininess: 35, flatShading: true }));
+    const sleeveMat = trackMat(new THREE.MeshLambertMaterial({ color: 0x2c3748, flatShading: true }));
+
+    const addHandMesh = (geo, mat, x, y, z, rx, ry, rz) => {
+      const m = new THREE.Mesh(trackGeo(geo), mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      if (rx || ry || rz) m.rotation.set(rx || 0, ry || 0, rz || 0);
+      handGroup.add(m);
+      return m;
+    };
+
+    const gripMidY = (gripTop + gripBot) * 0.5 + 0.01;
+    const hr = gripRTop;
+
+    // 手のひら・手の甲（柄の右側〜裏側を包み込む）
+    addHandMesh(new THREE.BoxGeometry(0.056, 0.088, 0.068), gloveMat, hr + 0.022, gripMidY, -0.004, 0, 0, -0.08);
+    // 手甲の革プロテクター＋真鍮スタッド
+    addHandMesh(new THREE.BoxGeometry(0.018, 0.064, 0.052), bracerMat, hr + 0.048, gripMidY + 0.004, -0.004, 0, 0, -0.08);
+    addHandMesh(new THREE.BoxGeometry(0.012, 0.014, 0.056), goldMat, hr + 0.052, gripMidY + 0.026, -0.004, 0, 0, -0.08);
+
+    // 4本の指（柄の正面〜左側をギュッと巻き込んで握る）
+    for (let i = 0; i < 4; i++) {
+      const fy = gripMidY + 0.032 - i * 0.022;
+      // 第一・第二関節（正面側）
+      addHandMesh(new THREE.BoxGeometry(0.054, 0.018, 0.022), i % 2 ? gloveDark : gloveMat, 0.002, fy, hr + 0.018, 0, -0.14, 0.05);
+      // 指先（左側に回り込む）
+      addHandMesh(new THREE.BoxGeometry(0.020, 0.017, 0.032), gloveDark, -hr - 0.012, fy, 0.004, 0, 0.1, 0);
+    }
+    // 親指（鍔のすぐ下で柄を上から押さえる）
+    addHandMesh(new THREE.BoxGeometry(0.056, 0.020, 0.024), gloveMat, 0.012, gripMidY + 0.036, -hr - 0.016, 0.18, 0.25, -0.22);
+
+    // 手首の革リストガード（ブレーサー）＆前腕（画面右下奥へ伸びる）
+    addHandMesh(new THREE.CylinderGeometry(0.042, 0.048, 0.11, 8), bracerMat, hr + 0.072, gripMidY - 0.075, -0.018, 0.18, 0, 0.68);
+    addHandMesh(new THREE.TorusGeometry(0.044, 0.006, 5, 10), goldMat, hr + 0.052, gripMidY - 0.045, -0.012, Math.PI / 2 + 0.18, 0.68, 0);
+    addHandMesh(new THREE.CylinderGeometry(0.050, 0.058, 0.30, 8), sleeveMat, hr + 0.195, gripMidY - 0.205, -0.055, 0.18, 0, 0.68);
+
+    group.add(handGroup);
+
     // ---- 5. API（杖モデルと同じ契約で IK.updateWeaponModel から動かせる） ----
     const baseColor = sp.accentCol;
     const baseEmissive = sp.glowBase || 0.25;
@@ -4160,13 +4204,13 @@ const SKY = {};
     S.WEAPON_MODELS.createSword = function (wid) {
       return createSwordModel(THREE, wid);
     };
-    // 剣のカメラ手元オフセット（既存の剣と同じ位置感＋見映えする角度）
+    // 剣のカメラ手元オフセット（右下から腕が伸びて構える自然なFPS持ち）
     S.WEAPON_MODELS.CFG.view = Object.assign(S.WEAPON_MODELS.CFG.view || {}, {
-      shortsword: { x: 0, y: 0, z: 0, rx: 0.08, ry: -0.22, rz: 0.04, scale: 1.05 },
-      dagger:     { x: 0, y: 0.02, z: 0.04, rx: 0.12, ry: -0.28, rz: 0.06, scale: 1.08 },
-      longsword:  { x: 0, y: -0.02, z: -0.02, rx: 0.06, ry: -0.20, rz: 0.04, scale: 1.0 },
-      greatsword: { x: 0.02, y: -0.06, z: -0.05, rx: 0.04, ry: -0.24, rz: 0.08, scale: 0.96 },
-      mithril:    { x: 0, y: -0.02, z: -0.02, rx: 0.06, ry: -0.22, rz: 0.04, scale: 1.02 }
+      shortsword: { x: 0.05, y: -0.05, z: 0.02, rx: -0.22, ry: -0.78, rz: 0.34, scale: 1.06 },
+      dagger:     { x: 0.04, y: -0.03, z: 0.07, rx: -0.26, ry: -0.85, rz: 0.38, scale: 1.10 },
+      longsword:  { x: 0.06, y: -0.07, z: 0.00, rx: -0.24, ry: -0.74, rz: 0.32, scale: 1.02 },
+      greatsword: { x: 0.08, y: -0.10, z: -0.04, rx: -0.20, ry: -0.70, rz: 0.38, scale: 0.96 },
+      mithril:    { x: 0.06, y: -0.07, z: 0.00, rx: -0.24, ry: -0.76, rz: 0.32, scale: 1.03 }
     });
   }
 })(SKY);
