@@ -169,6 +169,12 @@
         guardCol: 0x2a1c1c, guardW: 0.32, gripLen: 0.22, gripCol: 0x421814,
         pommelCol: 0xff8020, accentCol: 0xff4810, style: 'flame', glowBase: 0.95
       },
+      frostblade: {
+        bladeLen: 0.92, baseW: 0.032, thick: 0.013, tipStart: 0.84, widen: 0, curve: -0.06,
+        bladeCol: 0xdff8ff, bladeSpec: 0xffffff, fullerCol: 0x62e8ff,
+        guardCol: 0xa8d8f0, guardW: 0.14, gripLen: 0.24, gripCol: 0x1a3258,
+        pommelCol: 0x80dcff, accentCol: 0x70f0ff, style: 'katana', glowBase: 0.9
+      },
       excalibur: {
         bladeLen: 0.96, baseW: 0.058, thick: 0.019, tipStart: 0.77, widen: 0.004,
         bladeCol: 0xfffdf2, bladeSpec: 0xffffff, fullerCol: 0xffd858,
@@ -330,7 +336,7 @@
   }
 
   if (S.WEAPON_MODELS) {
-    S.WEAPON_MODELS.SWORD_IDS = ['shortsword', 'dagger', 'longsword', 'greatsword', 'mithril', 'katana', 'flamesword', 'excalibur', 'scythe'];
+    S.WEAPON_MODELS.SWORD_IDS = ['shortsword', 'dagger', 'longsword', 'greatsword', 'mithril', 'katana', 'flamesword', 'excalibur', 'scythe', 'frostblade'];
     S.WEAPON_MODELS.isSword = id => S.WEAPON_MODELS.SWORD_IDS.indexOf(id) >= 0;
     S.WEAPON_MODELS.createSword = wid => createSwordModel(THREE, wid);
     S.WEAPON_MODELS.CFG.view = Object.assign(S.WEAPON_MODELS.CFG.view || {}, {
@@ -340,6 +346,7 @@
       greatsword: { x:  0.00, y: -0.18, z: 0.09, rx: 0.04, ry: -0.28, rz: 0.15, scale: 0.98 },
       mithril:    { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.02 },
       katana:     { x: -0.02, y: -0.14, z: 0.13, rx: 0.08, ry: -0.22, rz: 0.16, scale: 1.04 },
+      frostblade: { x: -0.02, y: -0.15, z: 0.12, rx: 0.08, ry: -0.22, rz: 0.16, scale: 1.06 },
       flamesword: { x: -0.01, y: -0.16, z: 0.11, rx: 0.05, ry: -0.30, rz: 0.14, scale: 1.00 },
       excalibur:  { x: -0.01, y: -0.16, z: 0.11, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.00 },
       scythe:     { x:  0.03, y: -0.24, z: 0.08, rx: 0.05, ry: -0.18, rz: 0.10, scale: 0.92 }
