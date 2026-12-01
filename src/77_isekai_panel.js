@@ -130,7 +130,7 @@
     return '<div class="cols"><div><div class="sub">動く・戦う</div><table class="keys">' + row('W+A+S+D', '移動') + row('マウス', '見回す') + row('Space', 'ジャンプ（飲み込まれたら連打）') + row('Shift', '走る') + row('E', '話す・調べる') + row('左クリック', '武器で攻撃') +
       row('1+2+3+4+5', 'スキルを使う（冒険者カードで割り当て）') + row('R', '回復ポーション') + row('T', '魔力ポーション') + '</table></div><div><div class="sub">いつでも</div><table class="keys">' + row('Tab', '冒険者カード（能力値・スキル・装備）') + row('J', '受けている依頼') + row('M', '地図') + row('Esc', '一時停止') + '</table>' +
       '<p class="small">流れ: ギルドで登録 → 掲示板で依頼を受ける → 町の外で魔物を倒してレベルを上げる → スキルポイントでスキルを覚える → 受付で報告して報酬をもらう。宿屋で寝ると回復とセーブ。天界へは町の北の光の階段から戻れる。</p>' +
-      '<p class="small dim">ここで覚えた初級魔法（水・火・風）は、飛行艇の世界でも使える。</p></div></div>';
+      '</div></div>';
   }
   function drawMap() {
     const cv = $('ikMap');
@@ -207,12 +207,9 @@
     if (h && h.classList) h.classList.toggle('hidden', !on);
     const el = S.ui.el;
     if (!el) return;
-    el.flight.classList.toggle('on', false);
-    el.pack.classList.toggle('dim', !!on);
     if (el.vitals && el.vitals.classList) el.vitals.classList.toggle('ik', !!on);  // v5g: 魔力・経験値・Lv の行を出す
     if (el.keyHint && el.keyHint.classList) el.keyHint.classList.toggle('ik', !!on);
     if (!on && S.ui.setKeyHint) S.ui.setKeyHint([]);
-    el.waypoint.textContent = '';
     const tg = $('iktarget'); if (tg && tg.classList && !on) tg.classList.remove('on');
     if (!on) { el.compass.innerHTML = ''; el.vignette.style.opacity = '0'; }
   };
@@ -257,8 +254,6 @@
     for (const k in rt.buffs) stt.push(bn[k] + ' ' + Math.ceil(rt.buffs[k]) + '秒');
     if (rt.allies.length) stt.push('アンデッドの仲間 ' + rt.allies.length);
     el.hazard.textContent = stt.join('　');
-    el.flight.classList.toggle('on', false);
-    el.pack.classList.toggle('dim', true);
     // 魔力・レベル・お金
     S.ui.setGauge($('ikMpBar'), $('ikMpNum'), ik.mp, mmp, { floor: true, low: 0.2, warn: $('ikMpWarn'), lowText: '残りわずか' });
     const lv = $('ikLv'); if (lv) lv.textContent = IK.jobName(ik) + '　Lv ' + ik.lv + (ik.sp > 0 && ik.registered ? '　SP ' + ik.sp : '');
@@ -292,7 +287,6 @@
     el.prompt.innerHTML = itx ? '<kbd>E</kbd>' + esc(itx.label) : '';
     el.prompt.classList.remove('empty');
     el.cross.style.opacity = '1';
-    el.waypoint.textContent = '';
     renderCompass();
     S.ui.renderMsgs();
     if (S.ui.setKeyHint) {

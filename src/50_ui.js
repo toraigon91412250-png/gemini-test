@@ -13,10 +13,10 @@
     ui.el = {
       hud: $('hud'), region: $('regionName'), clock: $('clock'), weather: $('weatherName'), compass: $('compassStrip'),
       prompt: $('prompt'), msgs: $('msgs'), tip: $('tip'), banner: $('banner'), bannerTitle: $('bannerTitle'), bannerSub: $('bannerSub'), bannerKick: $('bannerKick'),
-      hp: $('hpBar'), hpNum: $('hpNum'), st: $('stBar'), hazard: $('hazard'), flight: $('flight'),
+      hp: $('hpBar'), hpNum: $('hpNum'), st: $('stBar'), hazard: $('hazard'), 
       vignette: $('vignette'), fade: $('fade'), fadeText: $('fadeText'), panel: $('panel'), panelBody: $('panelBody'), panelTitle: $('panelTitle'),
-      title: $('title'), cross: $('cross'), waypoint: $('wpInfo'), lockHint: $('lockHint'), vitals: $('vitals'), pack: $('pack'),
-      hpWarn: $('hpWarn'), stNum: $('stNum'), stWarn: $('stWarn'), farInfo: $('farInfo'), bikeInfo: $('bikeInfo'), keyHint: $('keyHint')
+      title: $('title'), cross: $('cross'), lockHint: $('lockHint'), vitals: $('vitals'),
+      hpWarn: $('hpWarn'), stNum: $('stNum'), stWarn: $('stWarn'), keyHint: $('keyHint')
     };
     ui.el.panel.addEventListener('click', ev => {
       const b = ev.target.closest ? ev.target.closest('[data-act]') : null;

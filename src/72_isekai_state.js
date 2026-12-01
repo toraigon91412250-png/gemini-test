@@ -274,37 +274,7 @@
     if (S.main.headless || typeof setTimeout === 'undefined') { if (cb) cb(); ui('fade', false); if (el) el.classList.remove('white'); return; }
     setTimeout(done, ms || 1400);
   };
-  IK.entryT = 0; IK.entryCool = 0;
-  IK.checkEntry = function (dt) {
-    const st = S.state, M = S.main;
-    if (!st || M.mode !== 'play' || IK.transit) return;
-    const sh = st.ship, p = st.player;
-    if (IK.entryCool > 0) { IK.entryCool -= dt; IK.entryT = 0; return; }
-    if (sh.landed || p.mode !== 'pilot') { IK.entryT = 0; return; }
-    const ceil = S.ceiling(st);
-    if (sh.y < ceil - 15) { IK.entryT = 0; return; }
-    const liftMax = st.up.lift >= S.HEAVEN_LV.lift;
-    const tankMax = st.up.tank >= S.HEAVEN_LV.tank;
-    if (!liftMax) return;
-    if (!tankMax) { S.game.tipOnce('heavenTank', '雲のさらに上に、白く光る何かが見える。……でも、この燃料タンクでは、あそこまで行って帰ってこられる気がしない。'); return; }
-    if (IK.entryT === 0) ui('msg', '雲の上から、やわらかい光が差してくる。このまま高度を保とう…', 'good');
-    IK.entryT += dt;
-    if (IK.entryT > 5) { IK.entryT = 0; IK.fromShip(false); }
-  };
-  IK.fromShip = function (debug) {
-    const st = S.state, ik = IK.ensure(st), Gm = S.game;
-    ik.ship = { landed: st.ship.landed, mode: st.player.mode };
-    if (IK.clearHomeFx) IK.clearHomeFx();   // 元の世界の魔法の演出を片付ける（75_isekai_enemy.js）
-    if (Gm.rt) { Gm.rt.auto = false; Gm.rt.deckHover = false; }
-    IK.transit = true;
-    const first = !ik.seen;
-    IK.whiteFade('<div class="fbig">光に包まれていく…</div><div class="fsub">気がつくと、飛行艇の操縦席ではなく、白く静かな場所に立っていた。</div>', debug ? 50 : 1800, () => {
-      IK.transit = false;
-      IK.enterMode('heaven');
-      if (first) { ik.seen = 1; IK.talkLumina(true); }
-      else ui('banner', '天界', '雲の上の、白く静かな場所', false);
-    });
-  };
+  IK.checkEntry = function () {};
   IK.enterMode = function (area, pos) {
     const M = S.main;
     M.mode = 'isekai';
@@ -344,43 +314,7 @@
       IK.save();
     });
   };
-  IK.toShip = function () {
-    if (S.ISEKAI_STANDALONE) {
-      IK.save();
-      S.main.toTitle();
-      return;
-    }
-    const st = S.state, ik = K(), Gm = S.game, grt = Gm.rt, sh = st.ship, p = st.player;
-    IK.transit = true;
-    IK.whiteFade('<div class="fbig">下界へ</div><div class="fsub">ルミナ「また来てね！ お土産はお酒でいいから！」</div>', 1500, () => {
-      IK.transit = false;
-      clearArea();
-      if (IK.disposeWeaponModels) IK.disposeWeaponModels();   // 手に持つ杖のモデルを片付ける（71_isekai_gfx.js）
-      ik.where = null; ik.pos = null;
-      if (!sh.landed) {
-        p.mode = 'pilot'; grt.speed = 0; grt.vyShip = -1; sh.throttle = 0; grt.auto = false; grt.deckHover = false; grt.hoverY = null;
-        sh.y = Math.min(sh.y, S.ceiling(st) - 30);
-        const e = S.SHIP.pilotEye, w = S.shipLocalToWorld(sh, e[0], S.SHIP.deckTop, e[2]); p.x = w.x; p.y = w.y; p.z = w.z;
-        grt.lookYaw = 0; grt.lookPitch = -0.08;
-      } else {
-        p.mode = 'foot';
-        const w = S.shipLocalToWorld(sh, 0, S.SHIP.deckTop, -4.4); p.x = w.x; p.y = w.y; p.z = w.z; p.yaw = sh.yaw;
-      }
-      const before = sh.fuel;
-      sh.fuel = S.tankCap(st);
-      S.main.mode = 'play';
-      IK.hudOn(false);
-      IK.entryCool = 40;
-      Gm.updateCamera(S.gfx.camera, 0);
-      S.gfx.forceChunks(S.gfx.camera.position.x, S.gfx.camera.position.z, sh.x, sh.z);
-      S.gfx.updatePOIs(sh.x, sh.z, 2600);
-      ui('banner', '灰空の下へ', '飛行艇に戻ってきた', false);
-      if (sh.fuel - before > 1) ui('msg', 'ルミナが燃料を満タンにしておいてくれたらしい（' + Math.round(sh.fuel - before) + 'L）', 'good');
-      const hs = IK.homeSpells(st);
-      if (hs.length) ui('tip', '異世界で覚えた初級魔法（' + hs.map(id => D.SKILL[id].name).join('・') + '）は、この世界でも使えるようだ。［Q］で持ち替え、［Z］で魔法を切り替え、クリックで使う。');
-      S.saveGame(st);
-    });
-  };
+  IK.toShip = function () { IK.save(); S.main.toTitle(); };
   IK.resume = function (st) {
     const ik = IK.ensure(st);
     if (!ik.where) return false;

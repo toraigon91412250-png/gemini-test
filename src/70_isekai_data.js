@@ -60,8 +60,8 @@
   D.SKILLS = [
     // ---- 魔法（初級）----
     { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。元の世界でも使える（水を生み出して体力とスタミナを回復）。', home: true },
-    { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。元の世界でも使える。', home: true },
-    { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。元の世界でも使える。', home: true },
+    { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。', home: true },
+    { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。', home: true },
     // ---- 中級 ----
     { id: 'm_ice', name: '氷', tier: '中級', cat: 'magic', owner: 'mage', sp: 3, mp: 10, cd: 1.0, kind: 'bolt', elem: 'ice', pow: 24, speed: 34, slow: 3, req: 'm_water', desc: '氷の槍。当たった敵の動きを遅くする。' },
     { id: 'm_flame', name: '炎', tier: '中級', cat: 'magic', owner: 'mage', sp: 3, mp: 10, cd: 1.0, kind: 'bolt', elem: 'flame', pow: 28, speed: 32, splash: 2.5, req: 'm_fire', desc: '燃え上がる炎の弾。当たった周りも焼く。' },

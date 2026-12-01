@@ -189,8 +189,6 @@
     c.hour = st ? num(st.hour, 12) : 12; c.night = nightAmount(c.hour);
     // 船
     let dmg = 0, fuelLow = 0;
-    if (sh && S.hullMax) { const hm = Math.max(1, num(S.hullMax(st), 100)); dmg = clamp(1 - num(sh.hull, hm) / hm, 0, 1); }
-    if (sh && S.tankCap) { const cap = Math.max(1, num(S.tankCap(st), 100)); fuelLow = sh.fuel <= 0 ? 1 : clamp(1 - num(sh.fuel, cap) / (cap * 0.12), 0, 1); }
     c.dmg = dmg; c.fuelLow = fuelLow;
     c.speed = rt && !iso ? Math.abs(num(rt.speed)) : 0; c.vy = rt && !iso ? num(rt.vyShip) : 0; c.turn = rt && !iso ? Math.abs(num(rt.turnRate)) : 0;
     c.flying = !!(sh && !sh.landed) && !iso;
@@ -202,9 +200,11 @@
     if (rt && rt.weather && !iso) { c.wx = rt.weather.cur; c.wk = clamp(rt.weather.k, 0, 1); }
     // 地域
     let id = 'plains', w = null;
-    if (iso) { const ik = S.isekai; id = ik && ik.rt && ik.rt.area === 'heaven' ? 'heaven' : 'town'; }
+    if (iso) {
+      const a = S.isekai && S.isekai.rt && S.isekai.rt.area;
+      id = a === 'heaven' ? 'heaven' : a === 'snowfield' ? 'snow' : a === 'volcano' ? 'ash' : (a === 'ruins' || a === 'abyss') ? 'far' : 'town';
+    }
     else if (rt && rt.env && rt.env.region) { id = rt.env.region.id; w = rt.env.w || null; }
-    else if (st && pl && S.regionAt) { try { id = S.regionAt(pl.x, pl.z).id; } catch (e) { /* ignore */ } }
     c.region = REG[id] ? id : 'plains'; c.w = w;
     // 建物の中：0.2秒ごとに頭上の屋根を調べて、なめらかに寄せる
     if (!iso && pl && pl.mode === 'foot') {

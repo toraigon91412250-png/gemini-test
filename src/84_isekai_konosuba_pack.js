@@ -19,12 +19,15 @@
   };
   if (D.SHOP_WEAPONS.indexOf('frostblade') < 0) D.SHOP_WEAPONS.push('frostblade');
 
+  if (D.SKILL.a_steal) {
+    D.SKILL.a_steal.name = 'スティール（盗む）';
+    D.SKILL.a_steal.cat = 'thief';
+    D.SKILL.a_steal.kind = 'ex_steal';
+    D.SKILL.a_steal.mp = 8;
+    D.SKILL.a_steal.cd = 3.5;
+    D.SKILL.a_steal.desc = '目の前の敵から金品や回復薬を盗み取り、攻撃力を大幅に下げて怯ませる。たまに謎の白い布切れが釣れる。';
+  }
   const KAZUMA_SKILLS = [
-    {
-      id: 's_steal_pro', name: '真・スティール', cat: 'thief', tier: '奥義', kind: 'ex_steal',
-      mp: 8, cd: 3.5, cost: 2, elem: 'wind', power: 0,
-      desc: '目の前の敵から武器や金品を盗み取り、攻撃力を40%下げて怯ませる。たまに謎の布切れが釣れる。'
-    },
     {
       id: 'm_freeze_combo', name: 'フリーズ', cat: 'magic', tier: '中級', kind: 'ex_freeze',
       mp: 14, cd: 2.5, cost: 2, elem: 'water', power: 44,

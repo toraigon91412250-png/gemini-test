@@ -18,16 +18,6 @@
   S.input = { keys: {}, pressed: {}, dx: 0, dy: 0, click: false };
   S.uiBlocking = false;
 
-  // 互換用最小スタブ（本編参照が残る箇所を安全に受ける）
-  S.WATER = 0;
-  S.SHIP = { gear: 2, deckTop: 1, pilotEye: [0, 2, 0] };
-  S.HEAVEN_LV = { lift: 0, tank: 0 };
-  S.groundAt = () => 0;
-  S.ceiling = () => 9999;
-  S.tankCap = () => 100;
-  S.clueCount = () => 0;
-  S.hasRelic = () => false;
-  S.shipLocalToWorld = () => ({ x: 0, y: 0, z: 0 });
   S.game = {
     rt: {},
     tipOnce: function (id, msg) {

@@ -30,7 +30,7 @@
   // ================= 魔法のデータ =================
   const SK = {
     id: 'm_teleport', name: 'テレポート', tier: '中級', cat: 'magic', sp: 4, mp: 30, cd: 10, kind: 'teleport', req: 'm_wind', home: true,
-    desc: '登録した場所へ一瞬で移動する。行き先は3か所まで、［Tab］の冒険者カードで好きな場所に登録できる（［G］で切り替え）。空の行き先を選ぶとランダムテレポートになる（物の中には出ない）。元の世界へ持ち帰ると、行き先は飛行艇だけになり、1日3回まで・燃料を少し使う。'
+    desc: '登録した場所へ一瞬で移動する。行き先は3か所まで、［Tab］の冒険者カードで好きな場所に登録できる（［G］で切り替え）。空の行き先を選ぶとランダムテレポートになる（物の中には出ない）。'
   };
   if (!D.SKILL[SK.id]) {
     const at = D.SKILLS.findIndex(s => s.id === 'm_summon');
@@ -204,46 +204,4 @@
     return n === 'ik-card' ? h + panelSection() : h;
   };
 
-  // ================= 元の世界で使う（行き先は飛行艇だけ） =================
-  const homeSpells0 = IK.homeSpells;
-  IK.homeSpells = function (st) {
-    const hs = homeSpells0.apply(this, arguments);
-    const ik = st && st.isekai;
-    if (ik && ik.skills && ik.skills[SK.id]) hs.push(SK.id);
-    return hs;
-  };
-  IK.homeSpellKind = st => (st && st.isekai && st.isekai.homeSel === SK.id) ? '魔法' : '初級魔法';
-  IK.homeSpellExtra = function (st) {
-    return (st && st.isekai && st.isekai.homeSel === SK.id) ? '（船へ・今日あと' + homeLeft(st) + '回）' : '';
-  };
-  IK.homeFuelCost = dist => Math.round(S.clamp(TP.FUEL_MIN + dist * TP.FUEL_PER_M, TP.FUEL_MIN, TP.FUEL_MAX));
-  const mainCast0 = IK.mainCast;
-  IK.mainCast = function () {
-    const st = S.state;
-    if (st && IK.homeSpells(st).length) { IK.homeSpellName(st); if (st.isekai.homeSel === SK.id) return mainTeleport(); }
-    return mainCast0.apply(this, arguments);
-  };
-  function mainTeleport() {
-    const st = S.state, p = st.player, sh = st.ship, Gm = S.game, grt = Gm.rt, mrt = IK.mrt;
-    if (mrt.cd > 0 || busy() || p.mode !== 'foot') return;
-    const deny = (msg) => { ui('msg', msg, 'warn'); snd('deny'); mrt.cd = 0.5; };
-    const dist = Math.hypot(sh.x - p.x, sh.z - p.z);
-    if (!sh.landed || dist < 25) { deny('飛行艇はすぐそこだ。歩いて戻れる'); return; }
-    if (homeLeft(st) <= 0) { deny('今日はもう' + TP.DAILY + '回使った。日が変わるとまた使える'); return; }
-    const cost = IK.homeFuelCost(dist);
-    if (sh.fuel < cost) { deny('飛行艇の燃料が足りない（' + cost + 'L必要・いま' + Math.floor(sh.fuel) + 'L）'); return; }
-    if (p.stamina < TP.HOME_STAMINA) { deny('息が切れていて、集中できない'); return; }
-    const t = T();
-    t.used++; sh.fuel = Math.max(0, sh.fuel - cost); p.stamina -= TP.HOME_STAMINA; grt.staminaDelay = 1.2; mrt.cd = 1.0;
-    const fx = IK.homeFx && IK.homeFx();
-    sparkle(fx, p.x, p.y, p.z);
-    snd('zap', { vol: 0.5 });
-    fadeThen('テレポート', '飛行艇へ', () => {
-      const w = S.shipLocalToWorld(sh, S.SHIP.boardSpot[0], S.SHIP.deckTop, S.SHIP.boardSpot[2]);
-      p.x = w.x; p.y = w.y + 0.05; p.z = w.z; grt.vx = grt.vz = grt.vy = 0;
-      sparkle(IK.homeFx && IK.homeFx(), p.x, p.y, p.z);
-      snd('discover', { vol: 0.5 });
-      ui('msg', 'ふっと景色が切り替わった。飛行艇の甲板だ（燃料 -' + cost + 'L・今日あと' + homeLeft(st) + '回）', 'good');
-    });
-  }
 })(SKY);

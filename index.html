@@ -517,8 +517,6 @@
   --input-hover-border-color: black !important;
   --link-outline: none !important;
 }
-
-:root {
   --hud: 1;  /* v5g: HUDのゲージの大きさ（開発者ツールで 0.8〜2。S.applyHudScale） */
   --page-ink: #171612; --page-ink2: #23211b; --page-bone: #e9dfc9; --page-bone2: #b9b09d; --page-ash: #8b867b;
   --page-rust: #c8682a; --page-rust2: #e0874a; --page-bad: #c2412d; --page-good: #b9c27a;
@@ -534,14 +532,11 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 .dim { color: var(--page-ash); }
 .small { font-size: 12px; }
 .center { text-align: center; }
-
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
 #place { position: absolute; left: 18px; top: 14px; background: rgba(13,12,10,0.74); padding: 10px 18px 11px 14px; border-left: 3px solid var(--page-rust); }
 #regionName { display: block; font-family: var(--page-display); font-size: 27px; letter-spacing: 0.04em; line-height: 1.25; }
 #place .meta { font-size: 15px; color: #ddd3bd; margin-top: 3px; }
-#place .meta.far { font-size: 13px; color: var(--page-rust2); }
-#place .meta.far:empty { display: none; }
 #place .meta span + span::before { content: '・'; color: var(--page-ash); }
 #compass { position: absolute; top: 14px; left: 50%; width: min(560px, 62vw); height: 36px; transform: translateX(-50%); overflow: hidden;
   border-bottom: 1px solid rgba(233,223,201,0.35); background: rgba(13,12,10,0.62); -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
@@ -557,8 +552,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #compassStrip .survey { color: #c59bff; text-shadow: 0 0 6px rgba(197,155,255,0.8); }
 #compassStrip .sensed { color: #e8b45a; }
 #compassMid { position: absolute; left: 50%; bottom: -1px; width: 2px; height: 9px; background: var(--page-rust); transform: translateX(-50%); }
-#wpInfo { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: 700; color: var(--page-rust2); background: rgba(13,12,10,0.6); padding: 1px 10px; }
-#wpInfo:empty { display: none; }
 #cross { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--page-bone); box-shadow: 0 0 0 1px rgba(0,0,0,0.5); }
 #prompt { position: absolute; left: 50%; top: calc(50% + 28px); transform: translateX(-50%); font-size: 17px; font-weight: 500; white-space: nowrap; background: rgba(13,12,10,0.66); padding: 5px 14px; }
 #prompt:empty { display: none; }
@@ -588,10 +581,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #vitals.ik { width: max(230px, min(calc(380px * var(--hud)), calc(50vw - 290px))); }
 #vitals:not(.ik) .ikonly { display: none; }
 .lbl { display: flex; justify-content: space-between; font-size: 13.5px; color: #ddd3bd; margin-bottom: 3px; }
-#bikeInfo { margin-top: calc(6px * var(--hud)); font-size: calc(15px * var(--hud)); color: var(--page-bone); text-shadow: 0 0 3px #000, 0 1px 2px #000; }
-#bikeInfo:empty { display: none; }
-#bikeInfo b { color: var(--page-rust2); margin-right: 4px; }
-#bikeInfo .lack { color: var(--page-bad); font-weight: 700; }
 .bar { height: 8px; background: rgba(23,22,18,0.7); outline: 1px solid rgba(233,223,201,0.18); }
 .bar i { display: block; height: 100%; background: var(--page-bone); transition: width 0.15s; }
 .bar.thin { height: 4px; margin-top: 5px; }
@@ -615,10 +604,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #hud .g-mp   { --g: #4c9bff; }
 #hud .g-st   { --g: #a6d63c; }
 #hud .g-exp  { --g: #e8c45c; }
-#hud .g-fuel { --g: #f08c3c; }
-#hud .g-hull { --g: #9fc6d2; }
-#hud .g-thr  { --g: #ddd4bf; }
-#hud .g-wt   { --g: #cdb88a; }
 #hud .g-st .bar, #hud .g-exp .bar { height: calc(10px * var(--hud)); margin-top: 0; }
 #hud .g-hp .gname { color: #ffb4a8; }
 #hud .g-mp .gname { color: #a9cdff; }
@@ -632,7 +617,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #hud .gauge.low .bar i, #hud .gauge .bar.warn i { animation: hzFill 1.4s ease-in-out infinite; }
 #hud .gauge.low .num { color: #ff9a86; }
 #hud .gauge .bar.warn i { background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%), var(--g, var(--page-rust)); }
-#hud .g-wt .bar.warn i { --g: #e0874a; }
 #hud .g-hp.low .gw  { background: #c2412d; color: #fff; }
 #hud .g-mp.low .gw  { background: #2d5fae; color: #fff; }
 #hud .g-st.low .gw  { background: #6d8a1e; color: #fff; }
@@ -640,28 +624,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #hud .g-st.out .gw  { background: #b8661c; color: #fff; }
 @media (prefers-reduced-motion: reduce) { #hud .gauge .bar, #hud .gauge .bar i { animation: none !important; } }
 #hazard:empty { display: none; }
-#pack { position: absolute; right: 18px; bottom: 18px; width: min(calc(320px * var(--hud)), 40vw); min-width: 210px; text-align: right; transition: opacity 0.3s; background: rgba(10,9,8,0.84); padding: calc(10px * var(--hud)) calc(14px * var(--hud)) calc(12px * var(--hud)); border: 1px solid rgba(233,223,201,0.22); border-right: 3px solid var(--page-rust); }
-#pack.dim { display: none; }
-#pack .weapon { font-size: calc(19px * var(--hud)); font-weight: 700; }
-#pack .ammo { font-size: calc(15px * var(--hud)); color: #e6dcc6; margin-left: 6px; }
-#pack .cons { margin-top: calc(6px * var(--hud)); font-size: calc(16px * var(--hud)); color: #e6dcc6; }
-#pack .cons b { color: var(--page-bone); margin: 0 8px 0 3px; font-weight: 500; }
-#pack .gauge { margin-top: calc(9px * var(--hud)); text-align: left; }
-#flight { position: absolute; right: 18px; bottom: 18px; width: min(calc(360px * var(--hud)), 44vw); min-width: 240px; display: none; grid-template-columns: 1fr 1fr; gap: calc(7px * var(--hud)) 14px; background: rgba(10,9,8,0.86); padding: calc(11px * var(--hud)) calc(14px * var(--hud)); border: 1px solid rgba(233,223,201,0.22); border-top: 3px solid var(--page-rust); font-size: calc(15px * var(--hud)); }
-#flight.on { display: grid; }
-#flight .big { font-size: calc(19px * var(--hud)); font-weight: 700; font-variant-numeric: tabular-nums; }
-#flight .k { font-size: calc(14px * var(--hud)); color: #cfc6b2; letter-spacing: 0.1em; }
-#flight .full { grid-column: span 2; }
-#flight .gauge { margin-top: 0; }
 #hud #flight .gauge .bar { height: calc(11px * var(--hud)); }
-#flight .ap { font-size: calc(14px * var(--hud)); color: var(--page-rust2); font-weight: 700; display: none; }
-#flight .ap.on { display: block; }
-#flight .land { font-size: calc(14px * var(--hud)); color: var(--page-good); min-height: 0; }
-#flight .gauge .lbl { font-size: calc(21px * var(--hud)); }
-#flight .gauge .bar { height: calc(16px * var(--hud)) !important; }
-#flight .gauge { margin-bottom: calc(2px * var(--hud)); }
-#flight .big { font-size: calc(24px * var(--hud)); }
-#flight .land.no { color: var(--page-rust2); }
 #keyHint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; max-width: min(600px, calc(100vw - 540px)); background: rgba(10,9,8,0.72); padding: calc(5px * var(--hud)) calc(10px * var(--hud)); border: 1px solid rgba(233,223,201,0.16); font-size: calc(12.5px * var(--hud)); line-height: 1.4; color: #cfc6b2; }
 #keyHint:empty { display: none; }
 #keyHint .kh { white-space: nowrap; }
@@ -676,7 +639,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #fade.on { opacity: 1; }
 .fbig { font-family: var(--page-display); font-size: clamp(26px, 4vw, 40px); }
 .fsub { margin-top: 14px; color: var(--page-bone2); font-size: 14px; max-width: 640px; line-height: 1.7; padding: 0 20px; }
-
 /* ---------- タイトル ---------- */
 #title { position: fixed; inset: 0; background: linear-gradient(90deg, rgba(13,12,10,0.9) 0%, rgba(13,12,10,0.62) 40%, rgba(13,12,10,0) 70%); display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(24px, 8vw, 120px); }
 #title h1 { font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', system-ui, sans-serif; font-weight: 900; font-size: clamp(56px, 10.5vw, 132px); line-height: 1; margin: 0; letter-spacing: 0.06em; color: #f6ecd6;
@@ -691,8 +653,6 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 0.35em; margin-right: 
 #title .tbtns button.primary:hover:not(:disabled) { color: #ffd39a; }
 #title .tbtns button:hover:not(:disabled) { padding-left: 8px; transition: padding-left 0.15s; }
 #saveNote { max-width: 420px; margin-top: 20px; font-size: 12px; color: var(--page-rust2); line-height: 1.6; }
-#title .foot { display: none; }
-
 /* ---------- パネル ---------- */
 #panel { position: fixed; inset: 0; background: rgba(8,8,6,0.55); display: flex; align-items: center; justify-content: center; z-index: 5; }
 #panel .box { width: min(960px, 94vw); max-height: 90vh; overflow: auto; background: rgba(23,22,18,0.97); border-top: 3px solid var(--page-rust); padding: 22px 28px 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
@@ -720,26 +680,8 @@ button.ghost:hover { background: rgba(233,223,201,0.08); color: var(--page-bone)
 .pbar.done i { background: var(--page-good); }
 .res { display: flex; flex-wrap: wrap; gap: 22px; font-size: 14px; margin-bottom: 10px; align-items: baseline; }
 .res b { font-size: 20px; margin-left: 4px; font-variant-numeric: tabular-nums; }
-.ups td { padding: 9px 6px; }
-.uname { font-weight: 700; font-size: 15px; }
-.pips { display: flex; gap: 3px; margin: 4px 0; }
-.pips i { width: 14px; height: 4px; background: rgba(233,223,201,0.16); }
-.pips i.on { background: var(--page-rust); }
-td.eff { white-space: nowrap; font-size: 13px; }
-td.eff .arrow { color: var(--page-ash); }
-td.cost { font-size: 12px; white-space: nowrap; }
-td.cost span { display: block; }
-td.cost .lack { color: var(--page-bad); }
-.crafts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
-.craft { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(233,223,201,0.08); font-size: 14px; }
 .ms { display: grid; grid-template-columns: 1fr auto; font-size: 14px; margin-bottom: 2px; }
 .ms .pbar { grid-column: span 2; }
-.poilist { max-height: 60vh; overflow: auto; padding-right: 6px; }
-.rgname { font-family: var(--page-display); font-size: 15px; margin: 12px 0 4px; }
-.poi { padding: 6px 0; border-bottom: 1px solid rgba(233,223,201,0.06); }
-.poi b { margin-right: 8px; }
-.poi p { margin: 4px 0 0; color: var(--page-bone2); line-height: 1.6; }
-.poi.un { color: var(--page-ash); letter-spacing: 0.2em; }
 .complete { color: var(--page-good); font-size: 15px; }
 .menu { display: flex; flex-direction: column; gap: 6px; }
 .menu button { margin: 0; padding: 10px; font-size: 15px; text-align: left; }
@@ -780,20 +722,8 @@ td.cost .lack { color: var(--page-bad); }
 .form .chk input { margin-right: 8px; accent-color: #c8682a; }
 textarea { width: 100%; background: var(--page-ink2); color: var(--page-bone); border: 1px solid rgba(233,223,201,0.2); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; padding: 8px; resize: vertical; user-select: text; }
 .keys td:first-child { white-space: nowrap; width: 40%; }
-.mapwrap canvas { width: 100%; height: auto; display: block; background: #16150f; cursor: crosshair; }
-.maplegend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; margin: 8px 0 0; align-items: center; }
-.lg { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
-.lg.me { background: var(--page-bone); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.lg.ship { background: var(--page-rust); }
-.lg.poi { background: var(--page-bone); transform: rotate(45deg) scale(0.8); }
-.lg.wp { border: 2px solid var(--page-rust); border-radius: 50%; }
-.lg.survey { border: 2px solid #c59bff; border-radius: 50%; }
-.lg.sensed { border: 1.5px solid #e8b45a; transform: rotate(45deg) scale(0.8); }
-.relic { padding: 4px 0; } .relic b { color: #c59bff; } .relic p { margin: 2px 0 0; color: var(--page-bone2); line-height: 1.6; }
-.clue { color: #e8d8ff; } .svdone { margin-left: 8px; color: #8fd88f; } .svopen { margin-left: 8px; color: #c59bff; } .relicbon { color: #c59bff; }
 .side p { margin: 4px 0 10px; font-size: 14px; }
 td.iname { font-weight: 500; }
-
 /* ---------- 隠しエリア ---------- */
 #fade.white { background: #f6f2e8; color: #3a352c; }
 #fade.white .fsub { color: #6a6252; }
@@ -851,14 +781,12 @@ td.iname { font-weight: 500; }
 .ikskill .fav, span.fav { background: rgba(185,194,122,0.25); color: var(--page-good); }
 .ikskill .home { background: rgba(106,168,255,0.2); color: #9ac4ff; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-
 /* ---------- 異世界単体版タイトル調整 ---------- */
 #title { background: linear-gradient(90deg, rgba(10,14,22,0.88) 0%, rgba(10,14,22,0.58) 42%, rgba(10,14,22,0.0) 75%); }
 #title h1 { font-size: clamp(36px, 5.6vw, 76px); line-height: 1.15; color: #f6f0df; text-shadow: 0 0 28px rgba(106,168,255,0.55), 0 0 64px rgba(106,168,255,0.3), 0 4px 0 rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.6); }
 #title .reading { font-size: 16px; font-weight: 700; letter-spacing: 0.36em; color: #9ac4ff; margin: 12px 0 0 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
 #title .tbtns button.primary { color: #ffd47a; }
 #title .tbtns button.primary:hover:not(:disabled) { color: #ffe8b0; }
-
 /* ---------- 大型拡張HUD（ボスHPバー・コンボ・ダメージ数値・ガード） ---------- */
 #exBossBar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: min(560px, 84vw); background: rgba(12,10,16,0.88); border: 1px solid rgba(255,190,90,0.55); border-top: 3px solid #ff5630; padding: 8px 16px 10px; text-align: center; display: none; pointer-events: none; z-index: 4; box-shadow: 0 8px 28px rgba(0,0,0,0.65); }
 #exBossBar.on { display: block; }
@@ -884,9 +812,8 @@ td.iname { font-weight: 500; }
 <canvas id="view"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="place"><b id="regionName"></b><div class="meta"><span id="clock"></span><span id="weatherName"></span></div><div class="meta far" id="farInfo"></div></div>
+  <div id="place"><b id="regionName"></b><div class="meta"><span id="clock"></span><span id="weatherName"></span></div></div>
   <div id="compass"><div id="compassStrip"></div><div id="compassMid"></div></div>
-  <div id="wpInfo"></div>
   <div id="cross"></div>
   <div id="prompt"></div>
   <div id="msgs"></div>
@@ -899,10 +826,7 @@ td.iname { font-weight: 500; }
     <div class="gauge g-st"><div class="lbl"><span class="gname">スタミナ<b id="stWarn" class="gw"></b></span><span id="stNum" class="num"></span></div><div class="bar thin"><i id="stBar" style="width: 100%;"></i></div></div>
     <div class="gauge g-exp ikonly"><div class="lbl"><span class="gname">経験値<small>EXP</small></span><span id="ikExpNum" class="num"></span></div><div class="bar exp"><i id="ikExpBar"></i></div></div>
     <div id="hazard"></div>
-    <div id="bikeInfo"></div>
   </div>
-  <div id="flight"></div>
-  <div id="pack" class="dim"></div>
   <div id="keyHint"></div>
 </div>
 <div id="ikhud" class="hidden">
@@ -1100,16 +1024,6 @@ const SKY = {};
   S.input = { keys: {}, pressed: {}, dx: 0, dy: 0, click: false };
   S.uiBlocking = false;
 
-  // 互換用最小スタブ（本編参照が残る箇所を安全に受ける）
-  S.WATER = 0;
-  S.SHIP = { gear: 2, deckTop: 1, pilotEye: [0, 2, 0] };
-  S.HEAVEN_LV = { lift: 0, tank: 0 };
-  S.groundAt = () => 0;
-  S.ceiling = () => 9999;
-  S.tankCap = () => 100;
-  S.clueCount = () => 0;
-  S.hasRelic = () => false;
-  S.shipLocalToWorld = () => ({ x: 0, y: 0, z: 0 });
   S.game = {
     rt: {},
     tipOnce: function (id, msg) {
@@ -1659,8 +1573,6 @@ const SKY = {};
     c.hour = st ? num(st.hour, 12) : 12; c.night = nightAmount(c.hour);
     // 船
     let dmg = 0, fuelLow = 0;
-    if (sh && S.hullMax) { const hm = Math.max(1, num(S.hullMax(st), 100)); dmg = clamp(1 - num(sh.hull, hm) / hm, 0, 1); }
-    if (sh && S.tankCap) { const cap = Math.max(1, num(S.tankCap(st), 100)); fuelLow = sh.fuel <= 0 ? 1 : clamp(1 - num(sh.fuel, cap) / (cap * 0.12), 0, 1); }
     c.dmg = dmg; c.fuelLow = fuelLow;
     c.speed = rt && !iso ? Math.abs(num(rt.speed)) : 0; c.vy = rt && !iso ? num(rt.vyShip) : 0; c.turn = rt && !iso ? Math.abs(num(rt.turnRate)) : 0;
     c.flying = !!(sh && !sh.landed) && !iso;
@@ -1672,9 +1584,11 @@ const SKY = {};
     if (rt && rt.weather && !iso) { c.wx = rt.weather.cur; c.wk = clamp(rt.weather.k, 0, 1); }
     // 地域
     let id = 'plains', w = null;
-    if (iso) { const ik = S.isekai; id = ik && ik.rt && ik.rt.area === 'heaven' ? 'heaven' : 'town'; }
+    if (iso) {
+      const a = S.isekai && S.isekai.rt && S.isekai.rt.area;
+      id = a === 'heaven' ? 'heaven' : a === 'snowfield' ? 'snow' : a === 'volcano' ? 'ash' : (a === 'ruins' || a === 'abyss') ? 'far' : 'town';
+    }
     else if (rt && rt.env && rt.env.region) { id = rt.env.region.id; w = rt.env.w || null; }
-    else if (st && pl && S.regionAt) { try { id = S.regionAt(pl.x, pl.z).id; } catch (e) { /* ignore */ } }
     c.region = REG[id] ? id : 'plains'; c.w = w;
     // 建物の中：0.2秒ごとに頭上の屋根を調べて、なめらかに寄せる
     if (!iso && pl && pl.mode === 'foot') {
@@ -1920,10 +1834,10 @@ const SKY = {};
     ui.el = {
       hud: $('hud'), region: $('regionName'), clock: $('clock'), weather: $('weatherName'), compass: $('compassStrip'),
       prompt: $('prompt'), msgs: $('msgs'), tip: $('tip'), banner: $('banner'), bannerTitle: $('bannerTitle'), bannerSub: $('bannerSub'), bannerKick: $('bannerKick'),
-      hp: $('hpBar'), hpNum: $('hpNum'), st: $('stBar'), hazard: $('hazard'), flight: $('flight'),
+      hp: $('hpBar'), hpNum: $('hpNum'), st: $('stBar'), hazard: $('hazard'), 
       vignette: $('vignette'), fade: $('fade'), fadeText: $('fadeText'), panel: $('panel'), panelBody: $('panelBody'), panelTitle: $('panelTitle'),
-      title: $('title'), cross: $('cross'), waypoint: $('wpInfo'), lockHint: $('lockHint'), vitals: $('vitals'), pack: $('pack'),
-      hpWarn: $('hpWarn'), stNum: $('stNum'), stWarn: $('stWarn'), farInfo: $('farInfo'), bikeInfo: $('bikeInfo'), keyHint: $('keyHint')
+      title: $('title'), cross: $('cross'), lockHint: $('lockHint'), vitals: $('vitals'),
+      hpWarn: $('hpWarn'), stNum: $('stNum'), stWarn: $('stWarn'), keyHint: $('keyHint')
     };
     ui.el.panel.addEventListener('click', ev => {
       const b = ev.target.closest ? ev.target.closest('[data-act]') : null;
@@ -6692,8 +6606,8 @@ const SKY = {};
   D.SKILLS = [
     // ---- 魔法（初級）----
     { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。元の世界でも使える（水を生み出して体力とスタミナを回復）。', home: true },
-    { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。元の世界でも使える。', home: true },
-    { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。元の世界でも使える。', home: true },
+    { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。', home: true },
+    { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。', home: true },
     // ---- 中級 ----
     { id: 'm_ice', name: '氷', tier: '中級', cat: 'magic', owner: 'mage', sp: 3, mp: 10, cd: 1.0, kind: 'bolt', elem: 'ice', pow: 24, speed: 34, slow: 3, req: 'm_water', desc: '氷の槍。当たった敵の動きを遅くする。' },
     { id: 'm_flame', name: '炎', tier: '中級', cat: 'magic', owner: 'mage', sp: 3, mp: 10, cd: 1.0, kind: 'bolt', elem: 'flame', pow: 28, speed: 32, splash: 2.5, req: 'm_fire', desc: '燃え上がる炎の弾。当たった周りも焼く。' },
@@ -7920,37 +7834,7 @@ const SKY = {};
     if (S.main.headless || typeof setTimeout === 'undefined') { if (cb) cb(); ui('fade', false); if (el) el.classList.remove('white'); return; }
     setTimeout(done, ms || 1400);
   };
-  IK.entryT = 0; IK.entryCool = 0;
-  IK.checkEntry = function (dt) {
-    const st = S.state, M = S.main;
-    if (!st || M.mode !== 'play' || IK.transit) return;
-    const sh = st.ship, p = st.player;
-    if (IK.entryCool > 0) { IK.entryCool -= dt; IK.entryT = 0; return; }
-    if (sh.landed || p.mode !== 'pilot') { IK.entryT = 0; return; }
-    const ceil = S.ceiling(st);
-    if (sh.y < ceil - 15) { IK.entryT = 0; return; }
-    const liftMax = st.up.lift >= S.HEAVEN_LV.lift;
-    const tankMax = st.up.tank >= S.HEAVEN_LV.tank;
-    if (!liftMax) return;
-    if (!tankMax) { S.game.tipOnce('heavenTank', '雲のさらに上に、白く光る何かが見える。……でも、この燃料タンクでは、あそこまで行って帰ってこられる気がしない。'); return; }
-    if (IK.entryT === 0) ui('msg', '雲の上から、やわらかい光が差してくる。このまま高度を保とう…', 'good');
-    IK.entryT += dt;
-    if (IK.entryT > 5) { IK.entryT = 0; IK.fromShip(false); }
-  };
-  IK.fromShip = function (debug) {
-    const st = S.state, ik = IK.ensure(st), Gm = S.game;
-    ik.ship = { landed: st.ship.landed, mode: st.player.mode };
-    if (IK.clearHomeFx) IK.clearHomeFx();   // 元の世界の魔法の演出を片付ける（75_isekai_enemy.js）
-    if (Gm.rt) { Gm.rt.auto = false; Gm.rt.deckHover = false; }
-    IK.transit = true;
-    const first = !ik.seen;
-    IK.whiteFade('<div class="fbig">光に包まれていく…</div><div class="fsub">気がつくと、飛行艇の操縦席ではなく、白く静かな場所に立っていた。</div>', debug ? 50 : 1800, () => {
-      IK.transit = false;
-      IK.enterMode('heaven');
-      if (first) { ik.seen = 1; IK.talkLumina(true); }
-      else ui('banner', '天界', '雲の上の、白く静かな場所', false);
-    });
-  };
+  IK.checkEntry = function () {};
   IK.enterMode = function (area, pos) {
     const M = S.main;
     M.mode = 'isekai';
@@ -7990,43 +7874,7 @@ const SKY = {};
       IK.save();
     });
   };
-  IK.toShip = function () {
-    if (S.ISEKAI_STANDALONE) {
-      IK.save();
-      S.main.toTitle();
-      return;
-    }
-    const st = S.state, ik = K(), Gm = S.game, grt = Gm.rt, sh = st.ship, p = st.player;
-    IK.transit = true;
-    IK.whiteFade('<div class="fbig">下界へ</div><div class="fsub">ルミナ「また来てね！ お土産はお酒でいいから！」</div>', 1500, () => {
-      IK.transit = false;
-      clearArea();
-      if (IK.disposeWeaponModels) IK.disposeWeaponModels();   // 手に持つ杖のモデルを片付ける（71_isekai_gfx.js）
-      ik.where = null; ik.pos = null;
-      if (!sh.landed) {
-        p.mode = 'pilot'; grt.speed = 0; grt.vyShip = -1; sh.throttle = 0; grt.auto = false; grt.deckHover = false; grt.hoverY = null;
-        sh.y = Math.min(sh.y, S.ceiling(st) - 30);
-        const e = S.SHIP.pilotEye, w = S.shipLocalToWorld(sh, e[0], S.SHIP.deckTop, e[2]); p.x = w.x; p.y = w.y; p.z = w.z;
-        grt.lookYaw = 0; grt.lookPitch = -0.08;
-      } else {
-        p.mode = 'foot';
-        const w = S.shipLocalToWorld(sh, 0, S.SHIP.deckTop, -4.4); p.x = w.x; p.y = w.y; p.z = w.z; p.yaw = sh.yaw;
-      }
-      const before = sh.fuel;
-      sh.fuel = S.tankCap(st);
-      S.main.mode = 'play';
-      IK.hudOn(false);
-      IK.entryCool = 40;
-      Gm.updateCamera(S.gfx.camera, 0);
-      S.gfx.forceChunks(S.gfx.camera.position.x, S.gfx.camera.position.z, sh.x, sh.z);
-      S.gfx.updatePOIs(sh.x, sh.z, 2600);
-      ui('banner', '灰空の下へ', '飛行艇に戻ってきた', false);
-      if (sh.fuel - before > 1) ui('msg', 'ルミナが燃料を満タンにしておいてくれたらしい（' + Math.round(sh.fuel - before) + 'L）', 'good');
-      const hs = IK.homeSpells(st);
-      if (hs.length) ui('tip', '異世界で覚えた初級魔法（' + hs.map(id => D.SKILL[id].name).join('・') + '）は、この世界でも使えるようだ。［Q］で持ち替え、［Z］で魔法を切り替え、クリックで使う。');
-      S.saveGame(st);
-    });
-  };
+  IK.toShip = function () { IK.save(); S.main.toTitle(); };
   IK.resume = function (st) {
     const ik = IK.ensure(st);
     if (!ik.where) return false;
@@ -9423,133 +9271,6 @@ const SKY = {};
     if (W.stairBeam) W.stairBeam.material.opacity = 0.18 + Math.sin(rt.t * 1.3) * 0.05;
   };
 
-  // ================= 元の世界で使う初級魔法 =================
-  IK.homeSpells = function (st) {
-    const ik = st && st.isekai;
-    if (!ik || !ik.skills) return [];
-    return ['m_water', 'm_fire', 'm_wind'].filter(id => ik.skills[id]);
-  };
-  IK.homeSpellName = function (st) {
-    const hs = IK.homeSpells(st);
-    if (!hs.length) return '';
-    const ik = st.isekai;
-    if (hs.indexOf(ik.homeSel) < 0) ik.homeSel = hs[0];
-    return D.SKILL[ik.homeSel].name;
-  };
-  IK.mainSwitch = function () {
-    const st = S.state, hs = IK.homeSpells(st);
-    if (hs.length < 2) return;
-    const ik = st.isekai;
-    const i = hs.indexOf(ik.homeSel);
-    ik.homeSel = hs[(i + 1) % hs.length];
-    ui('msg', '魔法: ' + D.SKILL[ik.homeSel].name); snd('click');
-  };
-  IK.mrt = { bolts: [], cd: 0, waterCd: 0 };
-  // ---- 元の世界の魔法の演出（69_magicfx.js の MAGICFX を、飛行艇の世界の G.fxGroup に1つだけ作る） ----
-  // 異世界の演出（IK._mfx）とは別の入れ物。描画できない環境では null で、そのときは前の球（火）だけ出す
-  IK._hfx = undefined;
-  IK.homeFx = function () {
-    if (IK._hfx !== undefined) return IK._hfx;
-    IK._hfx = null;
-    try {
-      const Wn = typeof window !== 'undefined' ? window : null, G = S.gfx;
-      if (typeof THREE !== 'undefined' && G && G.fxGroup && typeof document !== 'undefined' && document.createElement && Wn && Wn.MAGICFX && !(S.main && S.main.headless)) {
-        const fx = IK._hfx = Wn.MAGICFX.create(G.fxGroup, { quality: S.dev && S.dev.magicQ != null ? S.dev.magicQ : 1 });
-        // 命中の輪を出す地面の高さ（屋根や甲板の上では足元の少し下）
-        fx.groundAt = (x, z, y) => { const g = Math.max(S.WATER, S.groundAt(x, z)); return y - g > 2.5 ? y - 0.8 : g; };
-      }
-    } catch (e) { if (typeof console !== 'undefined') console.warn('元の世界の魔法の演出を作れなかった', e); IK._hfx = null; }
-    return IK._hfx;
-  };
-  let hfxView = '';
-  function homeFxViewport(fx) {   // 粒の大きさを画面の高さと視野角に合わせる（変わったときだけ）
-    const G = S.gfx;
-    if (!fx.setViewport || !G || !G.camera) return;
-    let h = (typeof window !== 'undefined' && window.innerHeight) || 720;
-    if (G.renderer && G.renderer.getPixelRatio) h *= G.renderer.getPixelRatio();
-    const key = Math.round(h) + ':' + G.camera.fov;
-    if (key !== hfxView) { hfxView = key; fx.setViewport(h, G.camera.fov); }
-  }
-  IK.clearHomeFx = function () { const mrt = IK.mrt; for (const b of mrt.bolts) { if (b.fxh) b.fxh.end(b.x, b.y, b.z, false); if (b.mesh && b.mesh.parent) b.mesh.parent.remove(b.mesh); } mrt.bolts = []; if (IK._hfx) IK._hfx.clear(); };
-  IK.mainCast = function () {
-    const st = S.state, Gm = S.game, grt = Gm.rt, p = st.player, mrt = IK.mrt;
-    const hs = IK.homeSpells(st);
-    if (!hs.length) { ui('msg', '使える魔法がない', 'warn'); return; }
-    IK.homeSpellName(st);
-    const id = st.isekai.homeSel;
-    if (mrt.cd > 0) return;
-    const e = Gm.eyePos(), d = Gm.viewDir();
-    const fx = IK.homeFx();
-    const hx = e.x + d.x * 0.8, hy = e.y + d.y * 0.8 - 0.1, hz = e.z + d.z * 0.8;   // 手元（撃つ瞬間の光の位置）
-    if (id === 'm_water') {
-      if (mrt.waterCd > 0) { ui('msg', '水の魔法はまだ使えない（あと' + Math.ceil(mrt.waterCd) + '秒）'); snd('deny'); return; }
-      mrt.waterCd = 15; mrt.cd = 0.8;
-      p.hp = Math.min(100, p.hp + 10); p.stamina = S.STAMINA_MAX;
-      if (fx) { fx.cast('water', hx, hy, hz); fx.impact('water', hx, hy, hz, 0.8); fx.nova('heal', p.x, p.y, p.z, 1.6); }
-      ui('msg', '指先から澄んだ水が湧き出した。ごくごく……体力とスタミナが回復した', 'good'); snd('splash', { vol: 0.6 });
-      return;
-    }
-    if (p.stamina < 15) { ui('msg', '息が切れていて、集中できない', 'warn'); snd('deny'); return; }
-    p.stamina -= id === 'm_fire' ? 18 : 14; grt.staminaDelay = 0.8;
-    if (id === 'm_fire') {
-      mrt.cd = 0.9;
-      const x = hx, y = hy, z = hz;
-      let m = null, fh = null;
-      if (fx) { fx.cast('fire', x, y, z); fh = fx.projectile('fire', { x, y, z }, { x: d.x, y: d.y, z: d.z }); }   // 見た目は部品、当たり判定はここ（IK.mainUpdate）
-      else if (typeof THREE !== 'undefined') {
-        m = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
-        m.position.set(x, y, z);
-        if (S.gfx && S.gfx.fxGroup) S.gfx.fxGroup.add(m);
-      }
-      mrt.bolts.push({ x, y, z, vx: d.x * 32, vy: d.y * 32, vz: d.z * 32, t: 0, mesh: m, fxh: fh });
-      snd('flare', { vol: 0.7 });
-    } else if (id === 'm_wind') {
-      mrt.cd = 1.2;
-      let n = 0;
-      if (fx) {
-        fx.cast('wind', hx, hy, hz);
-        // 突風の見た目: 手元から前へ 4m・7m に風の渦（当たり判定は下の 8m・前方の扇形のまま）
-        fx.impact('wind', e.x + d.x * 4, e.y - 0.6 + d.y * 4, e.z + d.z * 4, 1.6);
-        fx.impact('wind', e.x + d.x * 7, e.y - 0.8 + d.y * 7, e.z + d.z * 7, 2.2);
-      }
-      for (const [, en] of grt.enemies) {
-        if (en.dead) continue;
-        const ex = en.x - e.x, ez = en.z - e.z, dist = Math.hypot(ex, ez);
-        if (dist > 8) continue;
-        if ((ex * d.x + ez * d.z) / (dist || 1) < 0.45) continue;
-        Gm.damageEnemy(en, 9, d.x, d.z); en.kx = d.x * 18; en.kz = d.z * 18; n++;
-        if (fx) fx.impact('wind', en.x, en.y + (en.def.height || 0.6), en.z, 1.2);
-      }
-      ui('msg', n ? '突風が敵を吹き飛ばした' : '突風が吹き抜けた'); snd('zap', { vol: 0.5 });
-    }
-  };
-  IK.mainUpdate = function (dt) {
-    const mrt = IK.mrt, Gm = S.game, grt = Gm.rt;
-    mrt.cd = Math.max(0, mrt.cd - dt); mrt.waterCd = Math.max(0, mrt.waterCd - dt);
-    const fx = IK._hfx;
-    if (fx) { homeFxViewport(fx); fx.update(dt); }
-    for (let i = mrt.bolts.length - 1; i >= 0; i--) {
-      const b = mrt.bolts[i];
-      b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vy -= 3 * dt;
-      if (b.mesh) b.mesh.position.set(b.x, b.y, b.z);
-      if (b.fxh) b.fxh.setPos(b.x, b.y, b.z);
-      let done = b.t > 2.5 || b.y <= Math.max(S.WATER, S.groundAt(b.x, b.z));
-      let hitAt = done && b.t <= 2.5;   // 地面に当たったら、そこで火の粉を散らす
-      for (const [, en] of grt.enemies) {
-        if (en.dead || done) continue;
-        if (Math.hypot(en.x - b.x, en.y + en.def.height - b.y, en.z - b.z) < en.def.radius + 0.7) {
-          Gm.damageEnemy(en, 22, b.vx / 32, b.vz / 32);
-          if (en.type === 'dog' && !en.dead) { en.state = 'flee'; en.fleeT = 4; }
-          snd('hit'); done = true; hitAt = true;
-        }
-      }
-      if (done) {
-        if (b.fxh) b.fxh.end(b.x, b.y, b.z, hitAt);
-        if (b.mesh) { if (b.mesh.parent) b.mesh.parent.remove(b.mesh); if (b.mesh.geometry) b.mesh.geometry.dispose(); if (b.mesh.material) b.mesh.material.dispose(); }
-        mrt.bolts.splice(i, 1);
-      }
-    }
-  };
   Object.assign(S._ikm = S._ikm || {}, {  // ← ファイル間の共有（README「ファイルをまたぐ名前」参照）
     spawnAlly, spawnEnemy, updateAllies, updateEnemies, updateSpawns
   });
@@ -10094,7 +9815,7 @@ const SKY = {};
     return '<div class="cols"><div><div class="sub">動く・戦う</div><table class="keys">' + row('W+A+S+D', '移動') + row('マウス', '見回す') + row('Space', 'ジャンプ（飲み込まれたら連打）') + row('Shift', '走る') + row('E', '話す・調べる') + row('左クリック', '武器で攻撃') +
       row('1+2+3+4+5', 'スキルを使う（冒険者カードで割り当て）') + row('R', '回復ポーション') + row('T', '魔力ポーション') + '</table></div><div><div class="sub">いつでも</div><table class="keys">' + row('Tab', '冒険者カード（能力値・スキル・装備）') + row('J', '受けている依頼') + row('M', '地図') + row('Esc', '一時停止') + '</table>' +
       '<p class="small">流れ: ギルドで登録 → 掲示板で依頼を受ける → 町の外で魔物を倒してレベルを上げる → スキルポイントでスキルを覚える → 受付で報告して報酬をもらう。宿屋で寝ると回復とセーブ。天界へは町の北の光の階段から戻れる。</p>' +
-      '<p class="small dim">ここで覚えた初級魔法（水・火・風）は、飛行艇の世界でも使える。</p></div></div>';
+      '</div></div>';
   }
   function drawMap() {
     const cv = $('ikMap');
@@ -10171,12 +9892,9 @@ const SKY = {};
     if (h && h.classList) h.classList.toggle('hidden', !on);
     const el = S.ui.el;
     if (!el) return;
-    el.flight.classList.toggle('on', false);
-    el.pack.classList.toggle('dim', !!on);
     if (el.vitals && el.vitals.classList) el.vitals.classList.toggle('ik', !!on);  // v5g: 魔力・経験値・Lv の行を出す
     if (el.keyHint && el.keyHint.classList) el.keyHint.classList.toggle('ik', !!on);
     if (!on && S.ui.setKeyHint) S.ui.setKeyHint([]);
-    el.waypoint.textContent = '';
     const tg = $('iktarget'); if (tg && tg.classList && !on) tg.classList.remove('on');
     if (!on) { el.compass.innerHTML = ''; el.vignette.style.opacity = '0'; }
   };
@@ -10221,8 +9939,6 @@ const SKY = {};
     for (const k in rt.buffs) stt.push(bn[k] + ' ' + Math.ceil(rt.buffs[k]) + '秒');
     if (rt.allies.length) stt.push('アンデッドの仲間 ' + rt.allies.length);
     el.hazard.textContent = stt.join('　');
-    el.flight.classList.toggle('on', false);
-    el.pack.classList.toggle('dim', true);
     // 魔力・レベル・お金
     S.ui.setGauge($('ikMpBar'), $('ikMpNum'), ik.mp, mmp, { floor: true, low: 0.2, warn: $('ikMpWarn'), lowText: '残りわずか' });
     const lv = $('ikLv'); if (lv) lv.textContent = IK.jobName(ik) + '　Lv ' + ik.lv + (ik.sp > 0 && ik.registered ? '　SP ' + ik.sp : '');
@@ -10256,7 +9972,6 @@ const SKY = {};
     el.prompt.innerHTML = itx ? '<kbd>E</kbd>' + esc(itx.label) : '';
     el.prompt.classList.remove('empty');
     el.cross.style.opacity = '1';
-    el.waypoint.textContent = '';
     renderCompass();
     S.ui.renderMsgs();
     if (S.ui.setKeyHint) {
@@ -10741,7 +10456,7 @@ const SKY = {};
   // ================= 魔法のデータ =================
   const SK = {
     id: 'm_teleport', name: 'テレポート', tier: '中級', cat: 'magic', sp: 4, mp: 30, cd: 10, kind: 'teleport', req: 'm_wind', home: true,
-    desc: '登録した場所へ一瞬で移動する。行き先は3か所まで、［Tab］の冒険者カードで好きな場所に登録できる（［G］で切り替え）。空の行き先を選ぶとランダムテレポートになる（物の中には出ない）。元の世界へ持ち帰ると、行き先は飛行艇だけになり、1日3回まで・燃料を少し使う。'
+    desc: '登録した場所へ一瞬で移動する。行き先は3か所まで、［Tab］の冒険者カードで好きな場所に登録できる（［G］で切り替え）。空の行き先を選ぶとランダムテレポートになる（物の中には出ない）。'
   };
   if (!D.SKILL[SK.id]) {
     const at = D.SKILLS.findIndex(s => s.id === 'm_summon');
@@ -10915,48 +10630,6 @@ const SKY = {};
     return n === 'ik-card' ? h + panelSection() : h;
   };
 
-  // ================= 元の世界で使う（行き先は飛行艇だけ） =================
-  const homeSpells0 = IK.homeSpells;
-  IK.homeSpells = function (st) {
-    const hs = homeSpells0.apply(this, arguments);
-    const ik = st && st.isekai;
-    if (ik && ik.skills && ik.skills[SK.id]) hs.push(SK.id);
-    return hs;
-  };
-  IK.homeSpellKind = st => (st && st.isekai && st.isekai.homeSel === SK.id) ? '魔法' : '初級魔法';
-  IK.homeSpellExtra = function (st) {
-    return (st && st.isekai && st.isekai.homeSel === SK.id) ? '（船へ・今日あと' + homeLeft(st) + '回）' : '';
-  };
-  IK.homeFuelCost = dist => Math.round(S.clamp(TP.FUEL_MIN + dist * TP.FUEL_PER_M, TP.FUEL_MIN, TP.FUEL_MAX));
-  const mainCast0 = IK.mainCast;
-  IK.mainCast = function () {
-    const st = S.state;
-    if (st && IK.homeSpells(st).length) { IK.homeSpellName(st); if (st.isekai.homeSel === SK.id) return mainTeleport(); }
-    return mainCast0.apply(this, arguments);
-  };
-  function mainTeleport() {
-    const st = S.state, p = st.player, sh = st.ship, Gm = S.game, grt = Gm.rt, mrt = IK.mrt;
-    if (mrt.cd > 0 || busy() || p.mode !== 'foot') return;
-    const deny = (msg) => { ui('msg', msg, 'warn'); snd('deny'); mrt.cd = 0.5; };
-    const dist = Math.hypot(sh.x - p.x, sh.z - p.z);
-    if (!sh.landed || dist < 25) { deny('飛行艇はすぐそこだ。歩いて戻れる'); return; }
-    if (homeLeft(st) <= 0) { deny('今日はもう' + TP.DAILY + '回使った。日が変わるとまた使える'); return; }
-    const cost = IK.homeFuelCost(dist);
-    if (sh.fuel < cost) { deny('飛行艇の燃料が足りない（' + cost + 'L必要・いま' + Math.floor(sh.fuel) + 'L）'); return; }
-    if (p.stamina < TP.HOME_STAMINA) { deny('息が切れていて、集中できない'); return; }
-    const t = T();
-    t.used++; sh.fuel = Math.max(0, sh.fuel - cost); p.stamina -= TP.HOME_STAMINA; grt.staminaDelay = 1.2; mrt.cd = 1.0;
-    const fx = IK.homeFx && IK.homeFx();
-    sparkle(fx, p.x, p.y, p.z);
-    snd('zap', { vol: 0.5 });
-    fadeThen('テレポート', '飛行艇へ', () => {
-      const w = S.shipLocalToWorld(sh, S.SHIP.boardSpot[0], S.SHIP.deckTop, S.SHIP.boardSpot[2]);
-      p.x = w.x; p.y = w.y + 0.05; p.z = w.z; grt.vx = grt.vz = grt.vy = 0;
-      sparkle(IK.homeFx && IK.homeFx(), p.x, p.y, p.z);
-      snd('discover', { vol: 0.5 });
-      ui('msg', 'ふっと景色が切り替わった。飛行艇の甲板だ（燃料 -' + cost + 'L・今日あと' + homeLeft(st) + '回）', 'good');
-    });
-  }
 })(SKY);
 
 /* ==== 80_isekai_expansion_data.js ====
@@ -12468,12 +12141,15 @@ const SKY = {};
   };
   if (D.SHOP_WEAPONS.indexOf('frostblade') < 0) D.SHOP_WEAPONS.push('frostblade');
 
+  if (D.SKILL.a_steal) {
+    D.SKILL.a_steal.name = 'スティール（盗む）';
+    D.SKILL.a_steal.cat = 'thief';
+    D.SKILL.a_steal.kind = 'ex_steal';
+    D.SKILL.a_steal.mp = 8;
+    D.SKILL.a_steal.cd = 3.5;
+    D.SKILL.a_steal.desc = '目の前の敵から金品や回復薬を盗み取り、攻撃力を大幅に下げて怯ませる。たまに謎の白い布切れが釣れる。';
+  }
   const KAZUMA_SKILLS = [
-    {
-      id: 's_steal_pro', name: '真・スティール', cat: 'thief', tier: '奥義', kind: 'ex_steal',
-      mp: 8, cd: 3.5, cost: 2, elem: 'wind', power: 0,
-      desc: '目の前の敵から武器や金品を盗み取り、攻撃力を40%下げて怯ませる。たまに謎の布切れが釣れる。'
-    },
     {
       id: 'm_freeze_combo', name: 'フリーズ', cat: 'magic', tier: '中級', kind: 'ex_freeze',
       mp: 14, cd: 2.5, cost: 2, elem: 'water', power: 44,
