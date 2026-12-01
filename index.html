@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAR DODGER — CLI テスト用ミニゲーム</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #070b14;
+      color: #e2e8f0;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 select-none">
+  <div class="w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-950/70 border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <h1 class="text-sm sm:text-base font-bold tracking-wider text-slate-100">STAR DODGER <span class="text-xs font-normal text-cyan-400">CLI TEST</span></h1>
+      </div>
+      <div class="flex items-center gap-3 text-xs sm:text-sm">
+        <div class="bg-slate-800/80 px-2.5 py-1 rounded-lg">
+          <span class="text-slate-400">SCORE</span>
+          <span id="scoreEl" class="ml-1 font-bold text-cyan-300 tabular-nums">0</span>
+        </div>
+        <div class="bg-slate-800/80 px-2.5 py-1 rounded-lg">
+          <span class="text-slate-400">BEST</span>
+          <span id="bestEl" class="ml-1 font-bold text-amber-300 tabular-nums">0</span>
+        </div>
+        <div class="bg-slate-800/80 px-2.5 py-1 rounded-lg">
+          <span class="text-slate-400">LV</span>
+          <span id="levelEl" class="ml-1 font-bold text-emerald-300 tabular-nums">1</span>
+        </div>
+        <button id="muteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer" title="サウンド切替">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Canvas Container -->
+    <div id="stageWrap" class="relative w-full h-80 sm:h-96 bg-slate-950 overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Start / Game Over Overlay -->
+      <div id="overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-sm p-6 text-center transition-opacity">
+        <div id="overlayBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 mb-3">
+          READY
+        </div>
+        <h2 id="overlayTitle" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">STAR DODGER</h2>
+        <p id="overlayDesc" class="text-sm text-slate-300 max-w-sm mb-5">
+          赤い隕石を避けながら、光るエネルギー（シアン）を集めよう！<br />
+          操作: ← → / A D キー、または下のボタン
+        </p>
+        <button id="startBtn" type="button" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+          ゲーム開始
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="p-3 sm:p-4 bg-slate-950/70 border-t border-slate-800 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button id="leftBtn" type="button" class="w-16 sm:w-20 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-600 text-white font-bold text-lg transition cursor-pointer">
+          ◀
+        </button>
+        <button id="rightBtn" type="button" class="w-16 sm:w-20 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-600 text-white font-bold text-lg transition cursor-pointer">
+          ▶
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="pauseBtn" type="button" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          一時停止
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageWrap = document.getElementById('stageWrap');
+
+    const scoreEl = document.getElementById('scoreEl');
+    const bestEl = document.getElementById('bestEl');
+    const levelEl = document.getElementById('levelEl');
+    const overlay = document.getElementById('overlay');
+    const overlayBadge = document.getElementById('overlayBadge');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+
+    let width = 600;
+    let height = 384;
+    let rafId = null;
+    let lastTime = 0;
+
+    let muted = false;
+    let audioCtx = null;
+
+    const state = {
+      running: false,
+      paused: false,
+      gameOver: false,
+      score: 0,
+      best: 0,
+      level: 1,
+      spawnTimer: 0,
+      orbTimer: 0,
+      keys: { left: false, right: false },
+      player: { x: 300, y: 330, w: 34, h: 24, speed: 340 },
+      meteors: [],
+      orbs: [],
+      stars: []
+    };
+
+    try {
+      state.best = Number(localStorage.getItem('star_dodger_best') || 0);
+    } catch (e) {
+      state.best = 0;
+    }
+    bestEl.textContent = state.best;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+      if (muted || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function initStars() {
+      state.stars = Array.from({ length: 48 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.6 + 0.5,
+        s: Math.random() * 40 + 25
+      }));
+    }
+
+    function resizeCanvas() {
+      const rect = stageWrap.getBoundingClientRect();
+      width = Math.max(280, Math.floor(rect.width));
+      height = Math.max(260, Math.floor(rect.height));
+      canvas.width = width;
+      canvas.height = height;
+      state.player.y = height - 42;
+      state.player.x = Math.min(Math.max(state.player.x, 24), width - 24);
+      if (state.stars.length === 0) initStars();
+      draw();
+    }
+
+    function resetGame() {
+      state.running = true;
+      state.paused = false;
+      state.gameOver = false;
+      state.score = 0;
+      state.level = 1;
+      state.spawnTimer = 0;
+      state.orbTimer = 0;
+      state.meteors = [];
+      state.orbs = [];
+      state.player.x = width / 2;
+      state.player.y = height - 42;
+      scoreEl.textContent = '0';
+      levelEl.textContent = '1';
+      pauseBtn.textContent = '一時停止';
+      overlay.classList.add('hidden');
+      lastTime = performance.now();
+      playTone(520, 0.12, 'triangle', 0.09);
+    }
+
+    function triggerGameOver() {
+      state.running = false;
+      state.gameOver = true;
+      if (state.score > state.best) {
+        state.best = state.score;
+        bestEl.textContent = state.best;
+        try {
+          localStorage.setItem('star_dodger_best', String(state.best));
+        } catch (e) {}
+      }
+      playTone(150, 0.35, 'sawtooth', 0.1);
+      overlayBadge.textContent = 'GAME OVER';
+      overlayTitle.textContent = `SCORE: ${state.score}`;
+      overlayDesc.innerHTML = `ハイスコア: <span class="text-amber-300 font-bold">${state.best}</span>（Lv.${state.level} 到達）`;
+      startBtn.textContent = 'もう一回遊ぶ';
+      overlay.classList.remove('hidden');
+    }
+
+    function update(dt) {
+      // Background stars always drift gently
+      for (const st of state.stars) {
+        st.y += st.s * dt * (state.running && !state.paused ? 1.5 : 0.4);
+        if (st.y > height) {
+          st.y = -2;
+          st.x = Math.random() * width;
+        }
+      }
+
+      if (!state.running || state.paused || state.gameOver) return;
+
+      // Move player
+      const dir = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+      state.player.x += dir * state.player.speed * dt;
+      state.player.x = Math.max(20, Math.min(width - 20, state.player.x));
+
+      // Level scaling
+      state.level = 1 + Math.floor(state.score / 150);
+      levelEl.textContent = state.level;
+
+      // Spawn meteors
+      state.spawnTimer += dt;
+      const spawnInterval = Math.max(0.24, 0.72 - state.level * 0.05);
+      if (state.spawnTimer >= spawnInterval) {
+        state.spawnTimer = 0;
+        const r = 10 + Math.random() * 14;
+        state.meteors.push({
+          x: r + Math.random() * (width - r * 2),
+          y: -r,
+          r,
+          speed: 150 + state.level * 28 + Math.random() * 70
+        });
+      }
+
+      // Spawn energy orbs
+      state.orbTimer += dt;
+      if (state.orbTimer >= 1.35) {
+        state.orbTimer = 0;
+        state.orbs.push({
+          x: 20 + Math.random() * (width - 40),
+          y: -12,
+          r: 9,
+          speed: 140 + state.level * 15
+        });
+      }
+
+      // Update meteors
+      for (let i = state.meteors.length - 1; i >= 0; i--) {
+        const m = state.meteors[i];
+        m.y += m.speed * dt;
+        const dx = m.x - state.player.x;
+        const dy = m.y - state.player.y;
+        if (Math.hypot(dx, dy) < m.r + 13) {
+          triggerGameOver();
+          return;
+        }
+        if (m.y - m.r > height) {
+          state.meteors.splice(i, 1);
+          state.score += 10;
+          scoreEl.textContent = state.score;
+        }
+      }
+
+      // Update orbs
+      for (let i = state.orbs.length - 1; i >= 0; i--) {
+        const o = state.orbs[i];
+        o.y += o.speed * dt;
+        const dx = o.x - state.player.x;
+        const dy = o.y - state.player.y;
+        if (Math.hypot(dx, dy) < o.r + 16) {
+          state.orbs.splice(i, 1);
+          state.score += 50;
+          scoreEl.textContent = state.score;
+          playTone(880, 0.1, 'sine', 0.08);
+          continue;
+        }
+        if (o.y - o.r > height) {
+          state.orbs.splice(i, 1);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#050811';
+      ctx.fillRect(0, 0, width, height);
+
+      // Stars
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+      for (const st of state.stars) {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Orbs
+      for (const o of state.orbs) {
+        ctx.save();
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Meteors
+      for (const m of state.meteors) {
+        ctx.save();
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Player ship
+      const px = state.player.x;
+      const py = state.player.y;
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(px, py - 15);
+      ctx.lineTo(px + 15, py + 12);
+      ctx.lineTo(px, py + 6);
+      ctx.lineTo(px - 15, py + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener('click', () => {
+      initAudio();
+      resetGame();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (!state.running || state.gameOver) return;
+      state.paused = !state.paused;
+      pauseBtn.textContent = state.paused ? '再開' : '一時停止';
+    });
+
+    muteBtn.addEventListener('click', () => {
+      initAudio();
+      muted = !muted;
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+      if (e.key === ' ' && (!state.running || state.gameOver)) {
+        e.preventDefault();
+        initAudio();
+        resetGame();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+    });
+
+    function bindHold(btn, key) {
+      const start = (e) => {
+        e.preventDefault();
+        initAudio();
+        state.keys[key] = true;
+      };
+      const end = () => {
+        state.keys[key] = false;
+      };
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('mouseup', end);
+      window.addEventListener('touchend', end);
+    }
+    bindHold(leftBtn, 'left');
+    bindHold(rightBtn, 'right');
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      resizeCanvas();
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
