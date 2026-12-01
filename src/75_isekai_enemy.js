@@ -295,9 +295,26 @@
     if (IK.vm) {
       IK.vm.visible = !rt.swallow && rt.collapseT <= 0 && rt.deadT <= 0;
       const sw = rt.swingT > 0 ? Math.sin((1 - rt.swingT / 0.3) * Math.PI) * rt.swingK : 0;
+      // 視点（左右・上下）と連動する武器スウェイ＆ピッチ追従
+      if (rt._vmYaw == null) { rt._vmYaw = p.yaw; rt._vmPitch = p.pitch; rt._swayX = 0; rt._swayY = 0; }
+      const dYaw = S.angDiff(rt._vmYaw, p.yaw);
+      const dPitch = p.pitch - rt._vmPitch;
+      rt._vmYaw = p.yaw; rt._vmPitch = p.pitch;
+      const kDecay = dt > 0 ? Math.exp(-dt * 11) : 1;
+      rt._swayX = S.clamp(rt._swayX * kDecay + dYaw * 0.55, -0.26, 0.26);
+      rt._swayY = S.clamp(rt._swayY * kDecay + dPitch * 0.55, -0.22, 0.22);
+      const sx = rt._swayX, sy = rt._swayY;
+      const bobX = Math.cos(rt.bob * 1.6) * 0.010;
+      const bobY = Math.sin(rt.bob * 3.2) * 0.012;
+      const pitchTilt = S.clamp(p.pitch * 0.18, -0.22, 0.22);
       const h = IK.vmHand, w = D.WEAPONS[vw] || {};
-      if (w.kind === 'staff') { h.rotation.set(-0.3 - sw * 0.8, 0.1, -0.15); h.position.set(0.32, -0.42 + Math.sin(rt.bob * 3.2) * 0.012, -0.6 - sw * 0.2); }
-      else { h.rotation.set(-0.35 - sw * 1.4, sw * 0.6, -0.25 + sw * 1.0); h.position.set(0.3 - sw * 0.2, -0.34 + Math.sin(rt.bob * 3.2) * 0.012, -0.55 - sw * 0.1); }
+      if (w.kind === 'staff') {
+        h.rotation.set(-0.3 - sw * 0.8 - sy * 0.45 + pitchTilt * 0.5, 0.1 + sx * 0.55, -0.15 + sx * 0.25);
+        h.position.set(0.32 + bobX + sx * 0.09, -0.42 + bobY - sy * 0.08 - pitchTilt * 0.05, -0.6 - sw * 0.2);
+      } else {
+        h.rotation.set(-0.35 - sw * 1.4 - sy * 0.65 + pitchTilt, sw * 0.6 + sx * 0.75, -0.25 + sw * 1.0 + sx * 0.35);
+        h.position.set(0.3 - sw * 0.2 + bobX + sx * 0.12, -0.34 + bobY - sy * 0.10 - pitchTilt * 0.07, -0.55 - sw * 0.1);
+      }
       IK.vmCast.material.opacity = Math.min(0.9, rt.castGlow * 0.8);
       IK.vmCast.scale.setScalar(1 + rt.castGlow * 1.5);
       IK.vmCast.visible = !IK.vmModel;             // 杖のモデルを持っているときは、魔石が光るので小さな球は出さない

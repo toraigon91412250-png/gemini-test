@@ -314,11 +314,11 @@
     };
     // 剣のカメラ手元オフセット（手なし・大きめ・体に近づけて柄先が自然に画面下端へ収まる構え）
     S.WEAPON_MODELS.CFG.view = Object.assign(S.WEAPON_MODELS.CFG.view || {}, {
-      shortsword: { x: -0.02, y: -0.15, z: 0.14, rx: 0.06, ry: -0.32, rz: 0.14, scale: 1.32 },
-      dagger:     { x: -0.02, y: -0.11, z: 0.17, rx: 0.08, ry: -0.35, rz: 0.16, scale: 1.35 },
-      longsword:  { x: -0.02, y: -0.19, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.26 },
-      greatsword: { x:  0.00, y: -0.24, z: 0.09, rx: 0.04, ry: -0.28, rz: 0.15, scale: 1.22 },
-      mithril:    { x: -0.02, y: -0.19, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.28 }
+      shortsword: { x: -0.02, y: -0.11, z: 0.14, rx: 0.06, ry: -0.32, rz: 0.14, scale: 1.06 },
+      dagger:     { x: -0.02, y: -0.08, z: 0.17, rx: 0.08, ry: -0.35, rz: 0.16, scale: 1.08 },
+      longsword:  { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.01 },
+      greatsword: { x:  0.00, y: -0.18, z: 0.09, rx: 0.04, ry: -0.28, rz: 0.15, scale: 0.98 },
+      mithril:    { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.02 }
     });
   }
 })(SKY);
