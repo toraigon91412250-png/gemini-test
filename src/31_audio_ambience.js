@@ -49,11 +49,6 @@
   // ====== 地域の環境音テーブル ======
   // bf/bq/bg: 常時の帯域ノイズ（周波数・Q・音量）  df/dg: 低いうなり  ev: 単発音の頻度（回/秒）  lap: 波打つ強さ
   const REG = {
-    plains: { bf: 380, bq: 0.5, bg: 0.035, df: 55, dg: 0.004, lap: 0.3, ev: { gust: 0.07, creakFar: 0.04, tumble: 0.03 } },
-    city: { bf: 260, bq: 0.9, bg: 0.03, df: 50, dg: 0.012, lap: 0.2, ev: { clank: 0.09, drip: 0.12, groan: 0.04, gust: 0.03 } },
-    desert: { bf: 900, bq: 0.45, bg: 0.05, df: 48, dg: 0.003, lap: 0.5, ev: { gust: 0.1, tumble: 0.05, groan: 0.01 } },
-    drowned: { bf: 320, bq: 0.6, bg: 0.05, df: 0, dg: 0, lap: 0.8, ev: { drip: 0.18, bell: 0.035, creakFar: 0.06 } },
-    marsh: { bf: 220, bq: 1.2, bg: 0.03, df: 46, dg: 0.01, lap: 0.4, ev: { bubble: 0.35, insect: 0.1, drip: 0.06 } },
     snow: { bf: 700, bq: 0.4, bg: 0.045, df: 0, dg: 0, lap: 0.5, ev: { gust: 0.1, icecrack: 0.05, groan: 0.02 } },
     ash: { bf: 150, bq: 0.7, bg: 0.04, df: 40, dg: 0.014, lap: 0.2, ev: { ashfall: 0.12, groan: 0.03 } },
     far: { bf: 1100, bq: 2.5, bg: 0.012, df: 0, dg: 0, lap: 0.2, ev: { shimmer: 0.08, gust: 0.02, bell: 0.015 } },
@@ -64,11 +59,6 @@
   // ====== BGM の旋法 ======
   // root: 根音Hz  sc: 音階（半音）  shape: 和音の積み方（音階上の度数）  pool: 和音の根になる度数  gap: 旋律の平均間隔(秒)  filt: 音色の明るさ  pl: 旋律の波形  vol: 音量
   const MODES = {
-    plains: { root: 146.8, sc: [0, 2, 3, 5, 7, 9, 10], shape: [0, 2, 4], pool: [0, 5, 3, 4], gap: 3.2, filt: 1100, pl: 'triangle', vol: 1 },
-    city: { root: 110, sc: [0, 2, 3, 5, 7, 8, 10], shape: [0, 2, 4], pool: [0, 5, 3, 6], gap: 4.5, filt: 800, pl: 'sine', vol: 0.9 },
-    desert: { root: 82.4, sc: [0, 1, 4, 5, 7, 8, 10], shape: [0, 3, 4], pool: [0, 1, 0, 4], gap: 3.8, filt: 1000, pl: 'sawtooth', vol: 0.85 },
-    drowned: { root: 92.5, sc: [0, 2, 4, 6, 7, 9, 11], shape: [0, 2, 4], pool: [0, 1, 4, 0], gap: 5, filt: 900, pl: 'sine', vol: 0.95 },
-    marsh: { root: 65.4, sc: [0, 1, 3, 6, 7, 8, 11], shape: [0, 2, 3], pool: [0, 1, 5, 0], gap: 5.5, filt: 650, pl: 'triangle', vol: 0.9 },
     snow: { root: 196, sc: [0, 2, 4, 7, 9], shape: [0, 2, 3], pool: [0, 2, 3, 1], gap: 4, filt: 1500, pl: 'sine', vol: 0.9 },
     ash: { root: 65.4, sc: [0, 5, 7], shape: [0, 1, 2], pool: [0, 1, 2], gap: 9, filt: 450, pl: 'sine', vol: 0.7 },
     far: { root: 146.8, sc: [0, 2, 4, 7, 9], shape: [0, 1, 3], pool: [0, 2, 1, 3], gap: 6, filt: 1300, pl: 'sine', vol: 0.9 },
@@ -199,13 +189,13 @@
     c.wx = 'clear'; c.wk = 0;
     if (rt && rt.weather && !iso) { c.wx = rt.weather.cur; c.wk = clamp(rt.weather.k, 0, 1); }
     // 地域
-    let id = 'plains', w = null;
+    let id = 'town', w = null;
     if (iso) {
       const a = S.isekai && S.isekai.rt && S.isekai.rt.area;
       id = a === 'heaven' ? 'heaven' : a === 'snowfield' ? 'snow' : a === 'volcano' ? 'ash' : (a === 'ruins' || a === 'abyss') ? 'far' : 'town';
     }
     else if (rt && rt.env && rt.env.region) { id = rt.env.region.id; w = rt.env.w || null; }
-    c.region = REG[id] ? id : 'plains'; c.w = w;
+    c.region = REG[id] ? id : 'town'; c.w = w;
     // 建物の中：0.2秒ごとに頭上の屋根を調べて、なめらかに寄せる
     if (!iso && pl && pl.mode === 'foot') {
       if (AM.roofT === undefined || t - AM.roofT >= 0.2 || t < AM.roofT) { AM.roofT = t; try { AM.roof = roofOver(pl.x, pl.y, pl.z) ? 1 : 0; } catch (e) { AM.roof = 0; } }
@@ -379,7 +369,7 @@
       const bid = S.REGIONS[bi].id;
       want = (cur >= 0 && MODES[M.region] && c.w[bi] < c.w[cur] + 0.12) ? M.region : bid;   // 境目でふらつかないよう少し粘る
     }
-    return MODES[want] ? want : 'plains';
+    return MODES[want] ? want : 'town';
   }
   function musicUpdate(c, t, dt) {
     const M = AM.mus, id = musicRegion(c), m = MODES[id], night = c.night;

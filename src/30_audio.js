@@ -156,37 +156,22 @@
       case 'land': noiseBurst(t, 0.14, 'lowpass', 400, 0.7, 0.18 * v, pan); break;
       case 'pickup': tone(t, 'triangle', 660, 990, 0.12, 0.12 * v); tone(t + 0.08, 'triangle', 990, 1320, 0.12, 0.08 * v); break;
       case 'open': noiseBurst(t, 0.25, 'bandpass', 300, 3, 0.15 * v, pan, 900); break;
-      case 'empty': tone(t, 'sine', 300, 220, 0.15, 0.08 * v); break;
       case 'swing': noiseBurst(t, 0.18, 'bandpass', 1800, 1.5, 0.12 * v, pan, 500); break;
       case 'hit': noiseBurst(t, 0.12, 'lowpass', 1200, 1, 0.3 * v, pan); tone(t, 'sine', 160, 60, 0.15, 0.25 * v, pan); break;
       case 'hurt': tone(t, 'sine', 120, 70, 0.25, 0.3 * v); noiseBurst(t, 0.12, 'lowpass', 600, 1, 0.15 * v); break;
       case 'flare': noiseBurst(t, 0.35, 'bandpass', 2400, 1, 0.3 * v, pan, 300); tone(t, 'square', 400, 90, 0.2, 0.08 * v, pan); break;
-      case 'bark': tone(t, 'sawtooth', 380, 180, 0.12, 0.12 * v, pan); tone(t + 0.16, 'sawtooth', 360, 170, 0.12, 0.1 * v, pan); break;
       case 'growl': tone(t, 'sawtooth', 70, 60, 0.6, 0.08 * v, pan, 0.1); break;
       case 'zap': tone(t, 'square', 1200, 180, 0.22, 0.08 * v, pan); noiseBurst(t, 0.2, 'highpass', 3000, 1, 0.1 * v, pan); break;
       case 'charge': tone(t, 'sine', 300, 1100, 0.6, 0.05 * v, pan, 0.3); break;
       case 'hiss': noiseBurst(t, 0.5, 'highpass', 2500, 0.5, 0.1 * v, pan); break;
       case 'die': tone(t, 'sawtooth', 260, 60, 0.5, 0.1 * v, pan); break;
       case 'discover': [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(t + i * 0.14, 'triangle', f, 0, 1.4 - i * 0.2, 0.09)); break;
-      case 'region': [392, 523.3, 587.3].forEach((f, i) => tone(t + i * 0.22, 'sine', f, 0, 1.8, 0.07)); break;
       case 'upgrade': [440, 554, 659, 880].forEach((f, i) => tone(t + i * 0.07, 'square', f, 0, 0.18, 0.04)); noiseBurst(t, 0.3, 'bandpass', 3000, 2, 0.06); break;
       case 'click': tone(t, 'sine', 900, 700, 0.04, 0.05); break;
       case 'deny': tone(t, 'square', 200, 150, 0.15, 0.05); break;
-      case 'splash': noiseBurst(t, 0.4, 'bandpass', 800, 0.6, 0.2 * v, pan, 300); break;
       case 'crash': noiseBurst(t, 0.6, 'lowpass', 900, 0.6, 0.4 * v); tone(t, 'sine', 90, 40, 0.5, 0.3 * v); tone(t + 0.02, 'square', 140, 55, 0.35, 0.05 * v); break;
-      // きしみ：のこぎり波の滑りを帯域で絞り、金属のうなりとかすれたノイズを重ねる（31 の不規則なきしみと同じ声）
-      case 'creak': {
-        const f0 = 80 + Math.random() * 50, dur = 0.5 + Math.random() * 0.4;
-        tone(t, 'sawtooth', f0, f0 * (0.72 + Math.random() * 0.15), dur, 0.025 * v, pan, 0.2);
-        tone(t + 0.03, 'triangle', f0 * 2.97, f0 * 2.2, dur * 0.8, 0.008 * v, pan, 0.25);
-        noiseBurst(t, dur * 0.7, 'bandpass', 600 + Math.random() * 500, 5, 0.012 * v, pan);
-        break;
-      }
       case 'alarm': tone(t, 'square', 880, 0, 0.12, 0.05); tone(t + 0.18, 'square', 660, 0, 0.12, 0.05); break;
       case 'sleep': [392, 330, 262].forEach((f, i) => tone(t + i * 0.3, 'sine', f, 0, 1.2, 0.06)); break;
-      // v7 追加：エンジン始動のせき込み、金属の鐘
-      case 'ignite': tone(t, 'sawtooth', 40, 70, 0.5, 0.07 * v, pan, 0.05); noiseBurst(t, 0.25, 'lowpass', 500, 0.8, 0.1 * v, pan); tone(t + 0.28, 'sawtooth', 55, 85, 0.35, 0.06 * v, pan, 0.03); break;
-      case 'clang': [1, 2.76, 5.4].forEach((m, i) => tone(t, 'sine', 330 * m, 0, 1.2 - i * 0.3, 0.05 * v / (i + 1), pan)); noiseBurst(t, 0.04, 'highpass', 3000, 1, 0.05 * v, pan); break;
     }
   };
 })(SKY);

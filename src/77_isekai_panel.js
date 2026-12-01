@@ -62,7 +62,7 @@
         if (cat === 'unique' && !ik.skills[sk.id]) continue;
         const s = IK.skillStatus(ik, sk), fav = IK.favored(ik, sk);
         const cost = sk.mp ? '魔力' + IK.mpCost(ik, sk) : sk.st ? 'スタミナ' + IK.stCost(ik, sk) : sk.kind === 'explosion' ? '魔力すべて' : sk.kind === 'passive' ? '常に効果' : '';
-        h += '<div class="ikskill ' + s.state + '"><div class="ikskn"><b>' + esc(sk.name) + '</b>' + (sk.tier ? '<span class="tier">' + sk.tier + '</span>' : '') + (fav ? '<span class="fav">得意</span>' : '') + (sk.home ? '<span class="home">持ち帰れる</span>' : '') + '<span class="dim small">　' + cost + (sk.owner && D.JOBS[sk.owner] ? '・' + D.JOBS[sk.owner].name : '') + '</span>' +
+        h += '<div class="ikskill ' + s.state + '"><div class="ikskn"><b>' + esc(sk.name) + '</b>' + (sk.tier ? '<span class="tier">' + sk.tier + '</span>' : '') + (fav ? '<span class="fav">得意</span>' : '') + '<span class="dim small">　' + cost + (sk.owner && D.JOBS[sk.owner] ? '・' + D.JOBS[sk.owner].name : '') + '</span>' +
           '<p class="small">' + esc(sk.desc) + '</p>' + (s.reason ? '<p class="small ' + (s.state === 'forbid' ? 'bad' : 'dim') + '">' + esc(s.reason) + '</p>' : '') + '</div><div class="acts">';
         if (s.state === 'ok' || s.state === 'nosp') h += '<button data-act="ik-learn" data-arg="' + sk.id + '"' + (s.state === 'nosp' ? ' disabled' : '') + '>覚える（SP ' + s.cost + '）</button>';
         else if (s.state === 'learned' && sk.kind !== 'passive') {

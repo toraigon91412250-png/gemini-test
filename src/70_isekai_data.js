@@ -59,7 +59,7 @@
   // kind: bolt(弾) / beam(即着) / aoe(前方の地点) / nova(自分の周り) / melee(強い近接) / buff / heal / passive / 特殊
   D.SKILLS = [
     // ---- 魔法（初級）----
-    { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。元の世界でも使える（水を生み出して体力とスタミナを回復）。', home: true },
+    { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。', home: true },
     { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。', home: true },
     { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。', home: true },
     // ---- 中級 ----

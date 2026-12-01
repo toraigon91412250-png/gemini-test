@@ -19,18 +19,6 @@ const SKY = {};
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   };
-  S.hash2 = function (x, z, s) {
-    let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul((s | 0) + 1013, 1442695041);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    h ^= h >>> 16;
-    return h >>> 0;
-  };
-  S.hashStr = function (str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  };
-  S.rngFor = (x, z, s) => S.mulberry32(S.hash2(x, z, s));
   S.angDiff = function (a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   // 2D simplex noise
@@ -63,41 +51,6 @@ const SKY = {};
     };
   };
 
-  S.fbm = function (noise, x, z, oct) {
-    let a = 1, f = 1, sum = 0, norm = 0;
-    for (let o = 0; o < oct; o++) { sum += a * noise(x * f, z * f); norm += a; a *= 0.5; f *= 2.03; }
-    return sum / norm;
-  };
-  S.ridged = function (noise, x, z, oct) {
-    let a = 1, f = 1, sum = 0, norm = 0;
-    for (let o = 0; o < oct; o++) { const n = 1 - Math.abs(noise(x * f, z * f)); sum += a * n * n; norm += a; a *= 0.5; f *= 2.1; }
-    return sum / norm;
-  };
-
-  // RLE for Uint8Array -> base64
-  S.rleEncode = function (arr) {
-    const out = [];
-    let i = 0;
-    while (i < arr.length) {
-      const v = arr[i]; let n = 1;
-      while (i + n < arr.length && arr[i + n] === v && n < 255) n++;
-      out.push(v, n); i += n;
-    }
-    let bin = '';
-    for (let k = 0; k < out.length; k++) bin += String.fromCharCode(out[k]);
-    return S.b64enc(bin);
-  };
-  S.rleDecode = function (b64, len) {
-    const arr = new Uint8Array(len);
-    if (!b64) return arr;
-    const bin = S.b64dec(b64);
-    let p = 0;
-    for (let k = 0; k + 1 < bin.length; k += 2) {
-      const v = bin.charCodeAt(k), n = bin.charCodeAt(k + 1);
-      for (let q = 0; q < n && p < len; q++) arr[p++] = v;
-    }
-    return arr;
-  };
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   S.b64enc = function (bin) {
     let out = '';

@@ -323,17 +323,6 @@
     ui('banner', ik.where === 'heaven' ? '天界' : D.TOWN_NAME, '', false);
     return true;
   };
-  // テスト用: タイトルで「tenkai」と打つ
-  IK.debugStart = function () {
-    const M = S.main;
-    let st = S.loadSaved();
-    if (!st) { st = S.newState(); st.settings = Object.assign(S.defaultSettings(), S.ui.titleSettings); }
-    const ik = IK.ensure(st);
-    ik.debug = true;
-    M.startGame(st);
-    if (M.mode === 'play') IK.fromShip(true);
-    ui('msg', 'テスト用の入口から入った（隠しエリアで［F8］: 経験値とお金、［F9］: 時間を3時間進める）', 'warn');
-  };
 
   // ================= 毎日の処理・予定 =================
   IK.isNight = () => { const h = S.state.hour; return h < 5.5 || h > 19.5; };

@@ -229,7 +229,7 @@
     if (rt.area === 'heaven') {
       npcAt('luminaH', '女神ルミナと話す', 'lumina');
       consider({ label: '異世界への門をくぐる', act: 'portal' }, -11, 2.5, -4, 4.5);
-      consider({ label: '光の柱で飛行艇へ戻る', act: 'pillar' }, 11, 1.5, -4, 4);
+      consider({ label: '光の柱でタイトルへ戻る', act: 'pillar' }, 11, 1.5, -4, 4);
     } else {
       npcAt('serena', '受付嬢セレナと話す', 'serena');
       npcAt('master', '酒場のマスターと話す', 'master');

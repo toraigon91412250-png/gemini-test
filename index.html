@@ -892,18 +892,6 @@ const SKY = {};
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   };
-  S.hash2 = function (x, z, s) {
-    let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul((s | 0) + 1013, 1442695041);
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    h ^= h >>> 16;
-    return h >>> 0;
-  };
-  S.hashStr = function (str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  };
-  S.rngFor = (x, z, s) => S.mulberry32(S.hash2(x, z, s));
   S.angDiff = function (a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   // 2D simplex noise
@@ -936,41 +924,6 @@ const SKY = {};
     };
   };
 
-  S.fbm = function (noise, x, z, oct) {
-    let a = 1, f = 1, sum = 0, norm = 0;
-    for (let o = 0; o < oct; o++) { sum += a * noise(x * f, z * f); norm += a; a *= 0.5; f *= 2.03; }
-    return sum / norm;
-  };
-  S.ridged = function (noise, x, z, oct) {
-    let a = 1, f = 1, sum = 0, norm = 0;
-    for (let o = 0; o < oct; o++) { const n = 1 - Math.abs(noise(x * f, z * f)); sum += a * n * n; norm += a; a *= 0.5; f *= 2.1; }
-    return sum / norm;
-  };
-
-  // RLE for Uint8Array -> base64
-  S.rleEncode = function (arr) {
-    const out = [];
-    let i = 0;
-    while (i < arr.length) {
-      const v = arr[i]; let n = 1;
-      while (i + n < arr.length && arr[i + n] === v && n < 255) n++;
-      out.push(v, n); i += n;
-    }
-    let bin = '';
-    for (let k = 0; k < out.length; k++) bin += String.fromCharCode(out[k]);
-    return S.b64enc(bin);
-  };
-  S.rleDecode = function (b64, len) {
-    const arr = new Uint8Array(len);
-    if (!b64) return arr;
-    const bin = S.b64dec(b64);
-    let p = 0;
-    for (let k = 0; k + 1 < bin.length; k += 2) {
-      const v = bin.charCodeAt(k), n = bin.charCodeAt(k + 1);
-      for (let q = 0; q < n && p < len; q++) arr[p++] = v;
-    }
-    return arr;
-  };
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   S.b64enc = function (bin) {
     let out = '';
@@ -1347,37 +1300,22 @@ const SKY = {};
       case 'land': noiseBurst(t, 0.14, 'lowpass', 400, 0.7, 0.18 * v, pan); break;
       case 'pickup': tone(t, 'triangle', 660, 990, 0.12, 0.12 * v); tone(t + 0.08, 'triangle', 990, 1320, 0.12, 0.08 * v); break;
       case 'open': noiseBurst(t, 0.25, 'bandpass', 300, 3, 0.15 * v, pan, 900); break;
-      case 'empty': tone(t, 'sine', 300, 220, 0.15, 0.08 * v); break;
       case 'swing': noiseBurst(t, 0.18, 'bandpass', 1800, 1.5, 0.12 * v, pan, 500); break;
       case 'hit': noiseBurst(t, 0.12, 'lowpass', 1200, 1, 0.3 * v, pan); tone(t, 'sine', 160, 60, 0.15, 0.25 * v, pan); break;
       case 'hurt': tone(t, 'sine', 120, 70, 0.25, 0.3 * v); noiseBurst(t, 0.12, 'lowpass', 600, 1, 0.15 * v); break;
       case 'flare': noiseBurst(t, 0.35, 'bandpass', 2400, 1, 0.3 * v, pan, 300); tone(t, 'square', 400, 90, 0.2, 0.08 * v, pan); break;
-      case 'bark': tone(t, 'sawtooth', 380, 180, 0.12, 0.12 * v, pan); tone(t + 0.16, 'sawtooth', 360, 170, 0.12, 0.1 * v, pan); break;
       case 'growl': tone(t, 'sawtooth', 70, 60, 0.6, 0.08 * v, pan, 0.1); break;
       case 'zap': tone(t, 'square', 1200, 180, 0.22, 0.08 * v, pan); noiseBurst(t, 0.2, 'highpass', 3000, 1, 0.1 * v, pan); break;
       case 'charge': tone(t, 'sine', 300, 1100, 0.6, 0.05 * v, pan, 0.3); break;
       case 'hiss': noiseBurst(t, 0.5, 'highpass', 2500, 0.5, 0.1 * v, pan); break;
       case 'die': tone(t, 'sawtooth', 260, 60, 0.5, 0.1 * v, pan); break;
       case 'discover': [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(t + i * 0.14, 'triangle', f, 0, 1.4 - i * 0.2, 0.09)); break;
-      case 'region': [392, 523.3, 587.3].forEach((f, i) => tone(t + i * 0.22, 'sine', f, 0, 1.8, 0.07)); break;
       case 'upgrade': [440, 554, 659, 880].forEach((f, i) => tone(t + i * 0.07, 'square', f, 0, 0.18, 0.04)); noiseBurst(t, 0.3, 'bandpass', 3000, 2, 0.06); break;
       case 'click': tone(t, 'sine', 900, 700, 0.04, 0.05); break;
       case 'deny': tone(t, 'square', 200, 150, 0.15, 0.05); break;
-      case 'splash': noiseBurst(t, 0.4, 'bandpass', 800, 0.6, 0.2 * v, pan, 300); break;
       case 'crash': noiseBurst(t, 0.6, 'lowpass', 900, 0.6, 0.4 * v); tone(t, 'sine', 90, 40, 0.5, 0.3 * v); tone(t + 0.02, 'square', 140, 55, 0.35, 0.05 * v); break;
-      // きしみ：のこぎり波の滑りを帯域で絞り、金属のうなりとかすれたノイズを重ねる（31 の不規則なきしみと同じ声）
-      case 'creak': {
-        const f0 = 80 + Math.random() * 50, dur = 0.5 + Math.random() * 0.4;
-        tone(t, 'sawtooth', f0, f0 * (0.72 + Math.random() * 0.15), dur, 0.025 * v, pan, 0.2);
-        tone(t + 0.03, 'triangle', f0 * 2.97, f0 * 2.2, dur * 0.8, 0.008 * v, pan, 0.25);
-        noiseBurst(t, dur * 0.7, 'bandpass', 600 + Math.random() * 500, 5, 0.012 * v, pan);
-        break;
-      }
       case 'alarm': tone(t, 'square', 880, 0, 0.12, 0.05); tone(t + 0.18, 'square', 660, 0, 0.12, 0.05); break;
       case 'sleep': [392, 330, 262].forEach((f, i) => tone(t + i * 0.3, 'sine', f, 0, 1.2, 0.06)); break;
-      // v7 追加：エンジン始動のせき込み、金属の鐘
-      case 'ignite': tone(t, 'sawtooth', 40, 70, 0.5, 0.07 * v, pan, 0.05); noiseBurst(t, 0.25, 'lowpass', 500, 0.8, 0.1 * v, pan); tone(t + 0.28, 'sawtooth', 55, 85, 0.35, 0.06 * v, pan, 0.03); break;
-      case 'clang': [1, 2.76, 5.4].forEach((m, i) => tone(t, 'sine', 330 * m, 0, 1.2 - i * 0.3, 0.05 * v / (i + 1), pan)); noiseBurst(t, 0.04, 'highpass', 3000, 1, 0.05 * v, pan); break;
     }
   };
 })(SKY);
@@ -1433,11 +1371,6 @@ const SKY = {};
   // ====== 地域の環境音テーブル ======
   // bf/bq/bg: 常時の帯域ノイズ（周波数・Q・音量）  df/dg: 低いうなり  ev: 単発音の頻度（回/秒）  lap: 波打つ強さ
   const REG = {
-    plains: { bf: 380, bq: 0.5, bg: 0.035, df: 55, dg: 0.004, lap: 0.3, ev: { gust: 0.07, creakFar: 0.04, tumble: 0.03 } },
-    city: { bf: 260, bq: 0.9, bg: 0.03, df: 50, dg: 0.012, lap: 0.2, ev: { clank: 0.09, drip: 0.12, groan: 0.04, gust: 0.03 } },
-    desert: { bf: 900, bq: 0.45, bg: 0.05, df: 48, dg: 0.003, lap: 0.5, ev: { gust: 0.1, tumble: 0.05, groan: 0.01 } },
-    drowned: { bf: 320, bq: 0.6, bg: 0.05, df: 0, dg: 0, lap: 0.8, ev: { drip: 0.18, bell: 0.035, creakFar: 0.06 } },
-    marsh: { bf: 220, bq: 1.2, bg: 0.03, df: 46, dg: 0.01, lap: 0.4, ev: { bubble: 0.35, insect: 0.1, drip: 0.06 } },
     snow: { bf: 700, bq: 0.4, bg: 0.045, df: 0, dg: 0, lap: 0.5, ev: { gust: 0.1, icecrack: 0.05, groan: 0.02 } },
     ash: { bf: 150, bq: 0.7, bg: 0.04, df: 40, dg: 0.014, lap: 0.2, ev: { ashfall: 0.12, groan: 0.03 } },
     far: { bf: 1100, bq: 2.5, bg: 0.012, df: 0, dg: 0, lap: 0.2, ev: { shimmer: 0.08, gust: 0.02, bell: 0.015 } },
@@ -1448,11 +1381,6 @@ const SKY = {};
   // ====== BGM の旋法 ======
   // root: 根音Hz  sc: 音階（半音）  shape: 和音の積み方（音階上の度数）  pool: 和音の根になる度数  gap: 旋律の平均間隔(秒)  filt: 音色の明るさ  pl: 旋律の波形  vol: 音量
   const MODES = {
-    plains: { root: 146.8, sc: [0, 2, 3, 5, 7, 9, 10], shape: [0, 2, 4], pool: [0, 5, 3, 4], gap: 3.2, filt: 1100, pl: 'triangle', vol: 1 },
-    city: { root: 110, sc: [0, 2, 3, 5, 7, 8, 10], shape: [0, 2, 4], pool: [0, 5, 3, 6], gap: 4.5, filt: 800, pl: 'sine', vol: 0.9 },
-    desert: { root: 82.4, sc: [0, 1, 4, 5, 7, 8, 10], shape: [0, 3, 4], pool: [0, 1, 0, 4], gap: 3.8, filt: 1000, pl: 'sawtooth', vol: 0.85 },
-    drowned: { root: 92.5, sc: [0, 2, 4, 6, 7, 9, 11], shape: [0, 2, 4], pool: [0, 1, 4, 0], gap: 5, filt: 900, pl: 'sine', vol: 0.95 },
-    marsh: { root: 65.4, sc: [0, 1, 3, 6, 7, 8, 11], shape: [0, 2, 3], pool: [0, 1, 5, 0], gap: 5.5, filt: 650, pl: 'triangle', vol: 0.9 },
     snow: { root: 196, sc: [0, 2, 4, 7, 9], shape: [0, 2, 3], pool: [0, 2, 3, 1], gap: 4, filt: 1500, pl: 'sine', vol: 0.9 },
     ash: { root: 65.4, sc: [0, 5, 7], shape: [0, 1, 2], pool: [0, 1, 2], gap: 9, filt: 450, pl: 'sine', vol: 0.7 },
     far: { root: 146.8, sc: [0, 2, 4, 7, 9], shape: [0, 1, 3], pool: [0, 2, 1, 3], gap: 6, filt: 1300, pl: 'sine', vol: 0.9 },
@@ -1583,13 +1511,13 @@ const SKY = {};
     c.wx = 'clear'; c.wk = 0;
     if (rt && rt.weather && !iso) { c.wx = rt.weather.cur; c.wk = clamp(rt.weather.k, 0, 1); }
     // 地域
-    let id = 'plains', w = null;
+    let id = 'town', w = null;
     if (iso) {
       const a = S.isekai && S.isekai.rt && S.isekai.rt.area;
       id = a === 'heaven' ? 'heaven' : a === 'snowfield' ? 'snow' : a === 'volcano' ? 'ash' : (a === 'ruins' || a === 'abyss') ? 'far' : 'town';
     }
     else if (rt && rt.env && rt.env.region) { id = rt.env.region.id; w = rt.env.w || null; }
-    c.region = REG[id] ? id : 'plains'; c.w = w;
+    c.region = REG[id] ? id : 'town'; c.w = w;
     // 建物の中：0.2秒ごとに頭上の屋根を調べて、なめらかに寄せる
     if (!iso && pl && pl.mode === 'foot') {
       if (AM.roofT === undefined || t - AM.roofT >= 0.2 || t < AM.roofT) { AM.roofT = t; try { AM.roof = roofOver(pl.x, pl.y, pl.z) ? 1 : 0; } catch (e) { AM.roof = 0; } }
@@ -1763,7 +1691,7 @@ const SKY = {};
       const bid = S.REGIONS[bi].id;
       want = (cur >= 0 && MODES[M.region] && c.w[bi] < c.w[cur] + 0.12) ? M.region : bid;   // 境目でふらつかないよう少し粘る
     }
-    return MODES[want] ? want : 'plains';
+    return MODES[want] ? want : 'town';
   }
   function musicUpdate(c, t, dt) {
     const M = AM.mus, id = musicRegion(c), m = MODES[id], night = c.night;
@@ -6605,7 +6533,7 @@ const SKY = {};
   // kind: bolt(弾) / beam(即着) / aoe(前方の地点) / nova(自分の周り) / melee(強い近接) / buff / heal / passive / 特殊
   D.SKILLS = [
     // ---- 魔法（初級）----
-    { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。元の世界でも使える（水を生み出して体力とスタミナを回復）。', home: true },
+    { id: 'm_water', name: '水', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'water', pow: 10, speed: 30, desc: '水の玉を飛ばす。', home: true },
     { id: 'm_fire', name: '火', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'fire', pow: 13, speed: 30, desc: '小さな火の玉を飛ばす。', home: true },
     { id: 'm_wind', name: '風', tier: '初級', cat: 'magic', owner: 'mage', sp: 1, mp: 4, cd: 0.6, kind: 'bolt', elem: 'wind', pow: 7, speed: 36, knock: 9, desc: '突風で敵を吹き飛ばす。', home: true },
     // ---- 中級 ----
@@ -7883,17 +7811,6 @@ const SKY = {};
     ui('banner', ik.where === 'heaven' ? '天界' : D.TOWN_NAME, '', false);
     return true;
   };
-  // テスト用: タイトルで「tenkai」と打つ
-  IK.debugStart = function () {
-    const M = S.main;
-    let st = S.loadSaved();
-    if (!st) { st = S.newState(); st.settings = Object.assign(S.defaultSettings(), S.ui.titleSettings); }
-    const ik = IK.ensure(st);
-    ik.debug = true;
-    M.startGame(st);
-    if (M.mode === 'play') IK.fromShip(true);
-    ui('msg', 'テスト用の入口から入った（隠しエリアで［F8］: 経験値とお金、［F9］: 時間を3時間進める）', 'warn');
-  };
 
   // ================= 毎日の処理・予定 =================
   IK.isNight = () => { const h = S.state.hour; return h < 5.5 || h > 19.5; };
@@ -9150,7 +9067,7 @@ const SKY = {};
     if (rt.area === 'heaven') {
       npcAt('luminaH', '女神ルミナと話す', 'lumina');
       consider({ label: '異世界への門をくぐる', act: 'portal' }, -11, 2.5, -4, 4.5);
-      consider({ label: '光の柱で飛行艇へ戻る', act: 'pillar' }, 11, 1.5, -4, 4);
+      consider({ label: '光の柱でタイトルへ戻る', act: 'pillar' }, 11, 1.5, -4, 4);
     } else {
       npcAt('serena', '受付嬢セレナと話す', 'serena');
       npcAt('master', '酒場のマスターと話す', 'master');
@@ -9747,7 +9664,7 @@ const SKY = {};
         if (cat === 'unique' && !ik.skills[sk.id]) continue;
         const s = IK.skillStatus(ik, sk), fav = IK.favored(ik, sk);
         const cost = sk.mp ? '魔力' + IK.mpCost(ik, sk) : sk.st ? 'スタミナ' + IK.stCost(ik, sk) : sk.kind === 'explosion' ? '魔力すべて' : sk.kind === 'passive' ? '常に効果' : '';
-        h += '<div class="ikskill ' + s.state + '"><div class="ikskn"><b>' + esc(sk.name) + '</b>' + (sk.tier ? '<span class="tier">' + sk.tier + '</span>' : '') + (fav ? '<span class="fav">得意</span>' : '') + (sk.home ? '<span class="home">持ち帰れる</span>' : '') + '<span class="dim small">　' + cost + (sk.owner && D.JOBS[sk.owner] ? '・' + D.JOBS[sk.owner].name : '') + '</span>' +
+        h += '<div class="ikskill ' + s.state + '"><div class="ikskn"><b>' + esc(sk.name) + '</b>' + (sk.tier ? '<span class="tier">' + sk.tier + '</span>' : '') + (fav ? '<span class="fav">得意</span>' : '') + '<span class="dim small">　' + cost + (sk.owner && D.JOBS[sk.owner] ? '・' + D.JOBS[sk.owner].name : '') + '</span>' +
           '<p class="small">' + esc(sk.desc) + '</p>' + (s.reason ? '<p class="small ' + (s.state === 'forbid' ? 'bad' : 'dim') + '">' + esc(s.reason) + '</p>' : '') + '</div><div class="acts">';
         if (s.state === 'ok' || s.state === 'nosp') h += '<button data-act="ik-learn" data-arg="' + sk.id + '"' + (s.state === 'nosp' ? ' disabled' : '') + '>覚える（SP ' + s.cost + '）</button>';
         else if (s.state === 'learned' && sk.kind !== 'passive') {
