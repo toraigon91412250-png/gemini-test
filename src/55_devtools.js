@@ -145,7 +145,7 @@
     h += sub('演出の量') + row([[0, '軽い'], [1, 'ふつう'], [2, '豪華']].map(([v, n]) => dbtn('magicq:' + v, n, q === v ? 'on' : 'ghost')).join('') + dbtn('magicclear', '演出を全部消す', 'ghost'));
     const ikw = S.state && S.state.isekai ? S.state.isekai.weapon : '';
     const vcur = IKs.devVmWeapon || ikw;
-    h += sub('手に持つ杖（見た目テスト）') + row([['staff', '木の杖'], ['wand', '魔導の杖'], ['shortsword', '短い剣']].map(([k, n]) => dbtn('vmw:' + k, n, vcur === k ? 'on' : 'ghost')).join('') + dbtn('vmw:reset', '装備に戻す', 'ghost', !IKs.devVmWeapon));
+    h += sub('手に持つ武器（見た目テスト）') + row([['shortsword', '短い剣'], ['dagger', '短剣'], ['longsword', '長剣'], ['greatsword', '大剣'], ['mithril', 'ミスリルの剣'], ['staff', '木の杖'], ['wand', '魔導の杖']].map(([k, n]) => dbtn('vmw:' + k, n, vcur === k ? 'on' : 'ghost')).join('') + dbtn('vmw:reset', '装備に戻す', 'ghost', !IKs.devVmWeapon));
     const gv = IKs.devWandGlow != null ? IKs.devWandGlow : 0;
     h += '<div class="devrow"><div class="devlbl">魔石の光（テスト）<span class="num" data-devnum="wandGlow">' + gv.toFixed(2) + '</span></div><input type="range" min="0" max="1" step="0.01" value="' + gv + '" data-dev="wandGlow"></div>';
     h += sub('魔石の色') + row([['red', '赤', 0xe02a2a], ['blue', '青', 0x4aa8ff], ['green', '緑', 0x4ade80], ['purple', '紫', 0x9a5aff], ['gold', '金', 0xffc040]].map(([k, n, c]) => dbtn('wcol:' + c, n, IKs.devWandColor === c ? 'on' : 'ghost')).join('') + dbtn('wcol:reset', '元に戻す', 'ghost', IKs.devWandColor == null));

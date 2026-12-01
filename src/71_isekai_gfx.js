@@ -639,7 +639,7 @@
     if (m && m.q !== q) { m.api.dispose(); m = null; }
     if (!m) {
       let api = null;
-      try { api = kind === 'wand' ? WMd.createWand(q) : WMd.createStaff(q); }
+      try { api = kind === 'wand' ? WMd.createWand(q) : kind === 'staff' ? WMd.createStaff(q) : WMd.createSword(kind); }
       catch (e) { if (typeof console !== 'undefined') console.warn('杖のモデルを作れなかった', e); return null; }
       const v = WMd.CFG.view[kind];
       const holder = new THREE.Group(); holder.name = 'vmWeapon_' + kind;
@@ -654,6 +654,7 @@
   IK.prepWeaponModels = function () {
     const ik = S.state && S.state.isekai, w = ik && D.WEAPONS[ik.weapon];
     if (w && w.kind === 'staff') IK.weaponModel(ik.weapon === 'wand' ? 'wand' : 'staff');
+    else if (w && w.kind === 'blade' && S.WEAPON_MODELS && S.WEAPON_MODELS.isSword && S.WEAPON_MODELS.isSword(ik.weapon)) IK.weaponModel(ik.weapon);
   };
   IK.disposeWeaponModels = function () {
     for (const k in IK.vmModels) { const m = IK.vmModels[k]; if (m.holder.parent) m.holder.parent.remove(m.holder); m.api.dispose(); }
@@ -715,9 +716,10 @@
     while (h.children.length) { const c = h.children[0]; h.remove(c); if (!c.userData.wm) disposePrim(c); }
     IK.vmModel = null;
     const w = D.WEAPONS[wid] || D.WEAPONS.shortsword;
-    // 木の杖・魔導の杖は3Dモデル（作れない環境では、前の「棒と玉」）
-    if (w.kind === 'staff') {
-      const m = IK.weaponModel(wid === 'wand' ? 'wand' : 'staff');
+    // 木の杖・魔導の杖・剣各種は3Dモデル（作れない環境ではフォールバック）
+    if (w.kind === 'staff' || (w.kind === 'blade' && S.WEAPON_MODELS && S.WEAPON_MODELS.isSword && S.WEAPON_MODELS.isSword(wid))) {
+      const mk = w.kind === 'staff' ? (wid === 'wand' ? 'wand' : 'staff') : wid;
+      const m = IK.weaponModel(mk);
       if (m) {
         h.add(m.holder); IK.vmModel = m;
         m.colorT = 0; m.api.setGlow(0); if (IK.devWandColor != null) m.api.setColor(IK.devWandColor); else m.api.resetColor();
