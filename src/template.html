@@ -858,6 +858,26 @@ td.iname { font-weight: 500; }
 #title .reading { font-size: 16px; font-weight: 700; letter-spacing: 0.36em; color: #9ac4ff; margin: 12px 0 0 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
 #title .tbtns button.primary { color: #ffd47a; }
 #title .tbtns button.primary:hover:not(:disabled) { color: #ffe8b0; }
+
+/* ---------- 大型拡張HUD（ボスHPバー・コンボ・ダメージ数値・ガード） ---------- */
+#exBossBar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: min(560px, 84vw); background: rgba(12,10,16,0.88); border: 1px solid rgba(255,190,90,0.55); border-top: 3px solid #ff5630; padding: 8px 16px 10px; text-align: center; display: none; pointer-events: none; z-index: 4; box-shadow: 0 8px 28px rgba(0,0,0,0.65); }
+#exBossBar.on { display: block; }
+#exBossTitle { font-size: 11px; letter-spacing: 0.28em; color: #ffb866; font-weight: 700; }
+#exBossName { font-family: var(--page-display); font-size: 20px; color: #fff6e0; margin: 2px 0 6px; }
+#exBossBar .bbar { height: 14px; background: #140c10; border: 1px solid rgba(255,220,160,0.45); overflow: hidden; }
+#exBossFill { display: block; height: 100%; background: linear-gradient(90deg, #c82020, #ff6a28, #ffc850); transition: width 0.12s; }
+#exBossHp { font-size: 12px; color: #f0dcc0; margin-top: 3px; font-variant-numeric: tabular-nums; }
+#exCombo { position: fixed; right: 26px; top: 44%; transform: translateY(-50%); text-align: right; pointer-events: none; opacity: 0; transition: opacity 0.18s; z-index: 4; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+#exCombo.on { opacity: 1; }
+#exCombo b { display: block; font-size: 52px; line-height: 1; color: #ffd458; font-weight: 900; }
+#exCombo span { font-size: 14px; letter-spacing: 0.18em; color: #fff0c8; font-weight: 700; }
+#exGuardBadge { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: rgba(18,32,56,0.88); border: 1px solid #70c8ff; color: #d8f2ff; padding: 4px 14px; font-size: 13px; font-weight: 700; display: none; pointer-events: none; z-index: 4; }
+#exGuardBadge.on { display: block; }
+#exDmgLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.ex-dmg { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 22px; color: #ffffff; text-shadow: 0 2px 6px #000, 0 0 2px #000; white-space: nowrap; }
+.ex-dmg.crit { font-size: 30px; color: #ffe058; text-shadow: 0 0 12px rgba(255,180,30,0.85), 0 2px 6px #000; }
+.ex-dmg.fire { font-size: 26px; color: #ff8030; text-shadow: 0 0 10px rgba(255,60,0,0.8), 0 2px 6px #000; }
+.ex-dmg.magic { font-size: 25px; color: #78e8ff; text-shadow: 0 0 10px rgba(40,180,255,0.8), 0 2px 6px #000; }
 </style>
 </head>
 <body>
@@ -890,6 +910,10 @@ td.iname { font-weight: 500; }
   <div id="ikBar"></div>
   <div id="ikRight"><div id="ikGold"></div><div id="ikItems"></div></div>
 </div>
+<div id="exBossBar"><div id="exBossTitle"></div><div id="exBossName"></div><div class="bbar"><i id="exBossFill"></i></div><div id="exBossHp"></div></div>
+<div id="exCombo"></div>
+<div id="exGuardBadge">🛡 ガード中（直前ガードでジャストパリィ）</div>
+<div id="exDmgLayer"></div>
 <div id="ikdark"></div>
 <div id="ikflash"></div>
 <div id="vignette"></div>

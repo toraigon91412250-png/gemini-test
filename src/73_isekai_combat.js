@@ -72,6 +72,8 @@
     updateFx(dt);
     IK.updateScreenFx();
     if (rt.area === 'town') { updateSpawns(dt); updateEnemies(dt); updateAllies(dt); updateSummons(dt); }
+    else if (rt.area !== 'heaven') { updateEnemies(dt); updateAllies(dt); updateSummons(dt); }
+    if (IK.ex) { if (IK.ex.updateStageTick) IK.ex.updateStageTick(dt); if (IK.ex.updateCombatTick) IK.ex.updateCombatTick(dt); }
     IK.updateNPCs(dt);
     // 回復
     const mhp = IK.maxHp(ik), mmp = IK.maxMp(ik);
@@ -166,7 +168,7 @@
   IK.eye = eye; IK.vdir = vdir;
   function attack() {
     const ik = K(), rt = IK.rt, p = IK.p;
-    if (rt.attackCd > 0 || rt.collapseT > 0 || rt.area !== 'town' && rt.area !== 'heaven') return;
+    if (rt.attackCd > 0 || rt.collapseT > 0) return;
     const w = IK.weapon();
     if (rt.swallow) { rt.swallow.t -= 0.4; rt.attackCd = 0.25; rt.swingT = 0.3; snd('hit'); damageEnemy(rt.swallow.en, w.dmg * physMul() * 0.5, {}); return; }
     if (p.stamina < 3) { ui('msg', '息が切れている', 'warn'); return; }
@@ -174,7 +176,8 @@
     rt.attackCd = w.cd; rt.swingT = 0.3; rt.swingK = 1;
     snd('swing');
     delete rt.buffs.hide;
-    rt.pendingMelee = { t: 0.1, mult: 1 };
+    const exSwing = IK.ex && IK.ex.onPlayerSwing ? IK.ex.onPlayerSwing() : { mult: 1 };
+    rt.pendingMelee = Object.assign({ t: 0.09, mult: 1 }, exSwing);
   }
   function meleeHit(o) {
     const ik = K(), rt = IK.rt, w = IK.weapon();
@@ -193,9 +196,9 @@
     if (!list.length) return;
     for (const en of list) {
       if (ik.skills.a_devotion && rand() < 0.35) { if (rt.t - (rt.msgCool.miss || -9) > 2) { rt.msgCool.miss = rt.t; ui('msg', '攻撃がぜんぜん当たらない！', 'warn'); } snd('swing', { vol: 0.4 }); continue; }
-      const crit = rand() < IK.stat(ik, 'dex') * 0.012;
+      const crit = rand() < (IK.stat(ik, 'dex') * 0.012 + (w.critBonus || 0));
       const dmg = w.dmg * physMul() * (o.mult || 1) * (o.pm || 1) * (crit ? 1.8 : 1);
-      damageEnemy(en, dmg, { kx: d.x, kz: d.z, stun: o.stun, drain: o.drain, mpDrain: o.mpDrain });
+      damageEnemy(en, dmg, { kx: d.x, kz: d.z, stun: o.stun, drain: o.drain, mpDrain: o.mpDrain, crit });
       if (crit && rt.t - (rt.msgCool.crit || -9) > 1.5) { rt.msgCool.crit = rt.t; ui('msg', '会心の一撃！', 'good'); }
     }
     snd('hit');
@@ -214,6 +217,7 @@
     if (o.mpDrain) ik.mp = Math.min(IK.maxMp(ik), ik.mp + o.mpDrain * (ik.items.bone_ring ? 1.5 : 1));
     if (en.def.flee) en.state = 'flee'; else { en.state = 'chase'; en.alert = 8; }
     spark(en.x, en.y + en.def.height, en.z, en.def.undead ? 0xe0e0ff : en.type === 'cabbage' ? 0x9fe060 : 0xb04020);
+    if (IK.ex && IK.ex.onEnemyDamaged) IK.ex.onEnemyDamaged(en, dmg, !!o.crit);
     if (en.hp <= 0) killEnemy(en, true);
   }
   IK.damageEnemy = damageEnemy;
@@ -226,6 +230,7 @@
     ik.kills[en.type] = (ik.kills[en.type] || 0) + 1;
     st.stats.kills++;
     IK.gainExp(en.def.exp);
+    if (IK.ex && IK.ex.onEnemyKilled) IK.ex.onEnemyKilled(en);
     // 落とし物
     const got = [];
     const luk = IK.stat(ik, 'luk');
@@ -337,7 +342,8 @@
   // self: 自分の行動によるダメージ（自分の爆裂魔法・竜の置き土産など）。爆裂の詠唱を止めない
   IK.hurt = function (dmg, cause, silent, self) {
     const ik = K(), rt = IK.rt;
-    if (rt.deadT > 0 || rt.area !== 'town' || IK.transit) return;
+    if (rt.deadT > 0 || rt.area === 'heaven' || IK.transit) return;
+    if (IK.ex && IK.ex.filterIncomingDamage) { dmg = IK.ex.filterIncomingDamage(dmg, cause); if (dmg <= 0) return; }
     if (S.dev && S.dev.god) return;   // 開発者ツールの「無敵」（飛行艇の世界と共通）
     let m = 1 - D.ARMORS[ik.armor].def;
     if (ik.skills.k_iron) m *= 0.8;

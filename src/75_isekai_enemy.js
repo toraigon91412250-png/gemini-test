@@ -8,7 +8,7 @@
   // ================= 敵 =================
   function spawnEnemy(type, x, z, zone) {
     const def = D.ENEMIES[type];
-    const y = W.townGround(x, z) + (def.fly ? def.height : 0);
+    const y = W.groundAt(x, z) + (def.fly ? def.height : 0);
     const en = { id: Math.random().toString(36).slice(2), type, def, x, z, y, hx: x, hz: z, hp: def.hp, state: 'idle', t: rand() * 3, cd: 1, yaw: rand() * 6, wx: x, wz: z, alert: 0, kx: 0, kz: 0, stunT: 0, slowT: 0, weakT: 0, tauntT: 0, zone, hop: rand() * 3 };
     en.model = IK.makeEnemyModel(type);
     en.model.position.set(x, y, z);
@@ -224,6 +224,8 @@
     };
     const N = IK.npc;
     const npcAt = (id, label, act, h) => { const n = N[id]; if (!n || !n.model.visible || n.area !== rt.area) return; consider({ label, act, id }, n.model.position.x, n.model.position.y + (h || 1.5), n.model.position.z, 4.2); };
+    const exSpot = IK.ex && IK.ex.checkInteract ? IK.ex.checkInteract() : null;
+    if (exSpot) consider({ label: exSpot.label, act: exSpot.act }, exSpot.x, W.groundAt(exSpot.x, exSpot.z) + 1.5, exSpot.z, 5.5);
     if (rt.area === 'heaven') {
       npcAt('luminaH', '女神ルミナと話す', 'lumina');
       consider({ label: '異世界への門をくぐる', act: 'portal' }, -11, 2.5, -4, 4.5);
@@ -325,6 +327,8 @@
   IK.updateEnv = function () {
     const rt = IK.rt, sc = IK.scene;
     if (!sc) return;
+    const exSpot = IK.ex && IK.ex.checkInteract ? IK.ex.checkInteract() : null;
+    if (exSpot) consider({ label: exSpot.label, act: exSpot.act }, exSpot.x, W.groundAt(exSpot.x, exSpot.z) + 1.5, exSpot.z, 5.5);
     if (rt.area === 'heaven') {
       sc.background.setRGB(0.95, 0.94, 0.9); sc.fog.color.setRGB(0.95, 0.94, 0.9); sc.fog.near = 40; sc.fog.far = 260;
       IK.hemi.intensity = 0.95; IK.sun.intensity = 0.55; IK.sun.position.set(30, 80, 40);

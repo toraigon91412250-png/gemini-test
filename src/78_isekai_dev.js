@@ -118,7 +118,10 @@
     ['marsh', '湿った草原の奥（親分）', 'town', 150, 270, Math.PI],
     ['gate', '町の東の門の外', 'town', 118, -12, -Math.PI / 2],
     ['rocks', '西の岩場（山猫）', 'town', -215, -130, 2.3],
-    ['tavern', '酒場の隅（ロイド）', 'town', -3, -37, 0]
+    ['tavern', '酒場の隅（ロイド）', 'town', -3, -37, 0],
+    ['ruins', '★新ステージ：蒼穹の古代遺跡', 'ruins', 0, 46, 0],
+    ['volcano', '★新ステージ：紅蓮の火山渓谷', 'volcano', 0, 52, 0],
+    ['abyss', '★新ステージ：星天の無限闘技場', 'abyss', 0, 36, 0]
   ];
   X.warp = id => {
     if (!IK.inWorld()) return '異世界にいるときだけ使える';
@@ -134,7 +137,7 @@
   };
   X.spawn = (type, n) => {
     if (!IK.inWorld()) return '異世界にいるときだけ使える';
-    if (IK.rt.area !== 'town') return '敵は町（と町のまわり）にだけ出せる。天界では出せない';
+    if (IK.rt.area === 'heaven') return '天界では敵を出せない（町・遺跡・火山・闘技場で出せます）';
     const def = D.ENEMIES[type]; if (!def) return '敵の種類がない';
     const p = IK.p, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
     for (let i = 0; i < n; i++) {

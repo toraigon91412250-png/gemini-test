@@ -858,6 +858,26 @@ td.iname { font-weight: 500; }
 #title .reading { font-size: 16px; font-weight: 700; letter-spacing: 0.36em; color: #9ac4ff; margin: 12px 0 0 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
 #title .tbtns button.primary { color: #ffd47a; }
 #title .tbtns button.primary:hover:not(:disabled) { color: #ffe8b0; }
+
+/* ---------- 大型拡張HUD（ボスHPバー・コンボ・ダメージ数値・ガード） ---------- */
+#exBossBar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); width: min(560px, 84vw); background: rgba(12,10,16,0.88); border: 1px solid rgba(255,190,90,0.55); border-top: 3px solid #ff5630; padding: 8px 16px 10px; text-align: center; display: none; pointer-events: none; z-index: 4; box-shadow: 0 8px 28px rgba(0,0,0,0.65); }
+#exBossBar.on { display: block; }
+#exBossTitle { font-size: 11px; letter-spacing: 0.28em; color: #ffb866; font-weight: 700; }
+#exBossName { font-family: var(--page-display); font-size: 20px; color: #fff6e0; margin: 2px 0 6px; }
+#exBossBar .bbar { height: 14px; background: #140c10; border: 1px solid rgba(255,220,160,0.45); overflow: hidden; }
+#exBossFill { display: block; height: 100%; background: linear-gradient(90deg, #c82020, #ff6a28, #ffc850); transition: width 0.12s; }
+#exBossHp { font-size: 12px; color: #f0dcc0; margin-top: 3px; font-variant-numeric: tabular-nums; }
+#exCombo { position: fixed; right: 26px; top: 44%; transform: translateY(-50%); text-align: right; pointer-events: none; opacity: 0; transition: opacity 0.18s; z-index: 4; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+#exCombo.on { opacity: 1; }
+#exCombo b { display: block; font-size: 52px; line-height: 1; color: #ffd458; font-weight: 900; }
+#exCombo span { font-size: 14px; letter-spacing: 0.18em; color: #fff0c8; font-weight: 700; }
+#exGuardBadge { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); background: rgba(18,32,56,0.88); border: 1px solid #70c8ff; color: #d8f2ff; padding: 4px 14px; font-size: 13px; font-weight: 700; display: none; pointer-events: none; z-index: 4; }
+#exGuardBadge.on { display: block; }
+#exDmgLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.ex-dmg { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 22px; color: #ffffff; text-shadow: 0 2px 6px #000, 0 0 2px #000; white-space: nowrap; }
+.ex-dmg.crit { font-size: 30px; color: #ffe058; text-shadow: 0 0 12px rgba(255,180,30,0.85), 0 2px 6px #000; }
+.ex-dmg.fire { font-size: 26px; color: #ff8030; text-shadow: 0 0 10px rgba(255,60,0,0.8), 0 2px 6px #000; }
+.ex-dmg.magic { font-size: 25px; color: #78e8ff; text-shadow: 0 0 10px rgba(40,180,255,0.8), 0 2px 6px #000; }
 </style>
 </head>
 <body>
@@ -890,6 +910,10 @@ td.iname { font-weight: 500; }
   <div id="ikBar"></div>
   <div id="ikRight"><div id="ikGold"></div><div id="ikItems"></div></div>
 </div>
+<div id="exBossBar"><div id="exBossTitle"></div><div id="exBossName"></div><div class="bbar"><i id="exBossFill"></i></div><div id="exBossHp"></div></div>
+<div id="exCombo"></div>
+<div id="exGuardBadge">🛡 ガード中（直前ガードでジャストパリィ）</div>
+<div id="exDmgLayer"></div>
 <div id="ikdark"></div>
 <div id="ikflash"></div>
 <div id="vignette"></div>
@@ -2241,7 +2265,7 @@ const SKY = {};
 
   function tabMagic() {
     const D = S.dev, IKs = S.isekai, KD = S.IKD, mf = IKs._mfx;
-    const kinds = ['bolt', 'beam', 'aoe', 'nova', 'heal', 'buff', 'explosion'];
+    const kinds = ['bolt', 'beam', 'aoe', 'nova', 'heal', 'buff', 'explosion', 'ex_meteor', 'ex_thunder', 'ex_wave', 'ex_blink'];
     const list = KD.SKILLS.filter(s => kinds.indexOf(s.kind) >= 0);
     let h = note('魔力・習得・クールダウンを無視して、見た目だけ試し撃ちします。押すとパネルが閉じて目の前に撃ちます。');
     h += sub('魔法テスト発射') + row(list.map(s => dbtn('magic:' + s.id, s.name + (s.tier ? '（' + s.tier + '）' : ''), s.kind === 'explosion' ? '' : 'ghost')).join('') + dbtn('magicall', '攻撃魔法を全部同時に'));
@@ -2251,7 +2275,7 @@ const SKY = {};
     h += sub('演出の量') + row([[0, '軽い'], [1, 'ふつう'], [2, '豪華']].map(([v, n]) => dbtn('magicq:' + v, n, q === v ? 'on' : 'ghost')).join('') + dbtn('magicclear', '演出を全部消す', 'ghost'));
     const ikw = S.state && S.state.isekai ? S.state.isekai.weapon : '';
     const vcur = IKs.devVmWeapon || ikw;
-    h += sub('手に持つ武器（見た目テスト）') + row([['shortsword', '短い剣'], ['dagger', '短剣'], ['longsword', '長剣'], ['greatsword', '大剣'], ['mithril', 'ミスリルの剣'], ['staff', '木の杖'], ['wand', '魔導の杖']].map(([k, n]) => dbtn('vmw:' + k, n, vcur === k ? 'on' : 'ghost')).join('') + dbtn('vmw:reset', '装備に戻す', 'ghost', !IKs.devVmWeapon));
+    h += sub('手に持つ武器（見た目テスト）') + row([['shortsword', '短い剣'], ['dagger', '短剣'], ['longsword', '長剣'], ['greatsword', '大剣'], ['mithril', 'ミスリルの剣'], ['katana', '日本刀・月影'], ['flamesword', '紅蓮魔剣'], ['excalibur', '聖剣'], ['scythe', '死神の大鎌'], ['staff', '木の杖'], ['wand', '魔導の杖']].map(([k, n]) => dbtn('vmw:' + k, n, vcur === k ? 'on' : 'ghost')).join('') + dbtn('vmw:reset', '装備に戻す', 'ghost', !IKs.devVmWeapon));
     const gv = IKs.devWandGlow != null ? IKs.devWandGlow : 0;
     h += '<div class="devrow"><div class="devlbl">魔石の光（テスト）<span class="num" data-devnum="wandGlow">' + gv.toFixed(2) + '</span></div><input type="range" min="0" max="1" step="0.01" value="' + gv + '" data-dev="wandGlow"></div>';
     h += sub('魔石の色') + row([['red', '赤', 0xe02a2a], ['blue', '青', 0x4aa8ff], ['green', '緑', 0x4ade80], ['purple', '紫', 0x9a5aff], ['gold', '金', 0xffc040]].map(([k, n, c]) => dbtn('wcol:' + c, n, IKs.devWandColor === c ? 'on' : 'ghost')).join('') + dbtn('wcol:reset', '元に戻す', 'ghost', IKs.devWandColor == null));
@@ -3847,24 +3871,24 @@ const SKY = {};
 })(SKY);
 
 /* ==== 68b_sword_models.js ====
- * 異世界単体版：剣の3Dモデリング（shortsword / dagger / longsword / greatsword / mithril）
- * ダイヤモンド断面・鎬（しのぎ）・樋（ひ／フラー）・鍔・革巻き柄・柄頭・ミスリル発光ルーン
+ * 異世界単体版：剣・刀・魔剣・聖剣・大鎌の3Dモデリング（全9種）
+ * shortsword / dagger / longsword / greatsword / mithril / katana / flamesword / excalibur / scythe
  */
 (function (S) {
   function makeDiamondBladeGeo(THREE, opts) {
-    // Y軸方向に伸びる両刃の剣身（ダイヤモンド断面＋テーパー＋切っ先）
     const len = opts.len || 0.65;
     const baseW = opts.baseW || 0.048;
-    const tipStart = opts.tipStart || 0.76; // 切っ先が始まる割合
+    const tipStart = opts.tipStart || 0.76;
     const thick = opts.thick || 0.016;
     const segs = opts.segs || 8;
-    const widen = opts.widen || 0; // わずかな反り・膨らみ（リーフブレード等）
+    const widen = opts.widen || 0;
+    const curve = opts.curve || 0; // 日本刀の反り（X方向オフセット）
 
-    // 断面リング: 4頂点 [右刃, 表鎬, 左刃, 裏鎬]
     const rings = [];
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
       const y = t * len;
+      const cx = curve ? curve * t * t : 0;
       let w, th;
       if (t <= tipStart) {
         const u = t / tipStart;
@@ -3878,32 +3902,23 @@ const SKY = {};
         th = thick * 0.75 * taper;
       }
       rings.push([
-        [w, y, 0],
-        [0, y, th],
-        [-w, y, 0],
-        [0, y, -th]
+        [cx + w, y, 0],
+        [cx, y, th],
+        [cx - w, y, 0],
+        [cx, y, -th]
       ]);
     }
 
     const pos = [];
-    const pushTri = (a, b, c) => {
-      pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    };
-
+    const pushTri = (a, b, c) => pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     for (let i = 0; i < segs; i++) {
       const r0 = rings[i], r1 = rings[i + 1];
       for (let k = 0; k < 4; k++) {
         const kn = (k + 1) % 4;
-        if (i === segs - 1) {
-          // 切っ先は1点に収束
-          pushTri(r0[k], r1[0], r0[kn]);
-        } else {
-          pushTri(r0[k], r1[k], r1[kn]);
-          pushTri(r0[k], r1[kn], r0[kn]);
-        }
+        if (i === segs - 1) pushTri(r0[k], r1[0], r0[kn]);
+        else { pushTri(r0[k], r1[k], r1[kn]); pushTri(r0[k], r1[kn], r0[kn]); }
       }
     }
-    // 根元の底面を閉じる
     const b0 = rings[0];
     pushTri(b0[0], b0[2], b0[1]);
     pushTri(b0[0], b0[3], b0[2]);
@@ -3914,12 +3929,64 @@ const SKY = {};
     return geo;
   }
 
+  function createScytheModel(THREE) {
+    const group = new THREE.Group();
+    group.name = 'SwordModel_scythe';
+    const geos = [], mats = [];
+    const tg = g => { geos.push(g); return g; };
+    const tm = m => { mats.push(m); return m; };
+    const add = (g, m, x, y, z, rx, ry, rz, sx, sy, sz) => {
+      const o = new THREE.Mesh(tg(g), m);
+      o.position.set(x || 0, y || 0, z || 0);
+      if (rx || ry || rz) o.rotation.set(rx || 0, ry || 0, rz || 0);
+      if (sx != null) o.scale.set(sx, sy != null ? sy : sx, sz != null ? sz : sx);
+      group.add(o);
+      return o;
+    };
+
+    const shaftMat = tm(new THREE.MeshPhongMaterial({ color: 0x201828, specular: 0x6a5088, shininess: 45, flatShading: true }));
+    const steelMat = tm(new THREE.MeshPhongMaterial({ color: 0x2c2838, specular: 0xd0a8ff, shininess: 110, flatShading: true }));
+    const edgeMat = tm(new THREE.MeshPhongMaterial({ color: 0xb870ff, emissive: 0x7c2aff, emissiveIntensity: 0.9, specular: 0xffffff, shininess: 140, flatShading: true }));
+    const goldMat = tm(new THREE.MeshPhongMaterial({ color: 0x9c82c4, specular: 0xffffff, shininess: 90, flatShading: true }));
+
+    // 長柄シャフト
+    add(new THREE.CylinderGeometry(0.018, 0.022, 1.18, 8), shaftMat, 0, 0.45, 0);
+    // シャフトの金属バンド
+    for (const by of [0.12, 0.42, 0.88, 0.98]) {
+      add(new THREE.TorusGeometry(0.023, 0.005, 5, 10), goldMat, 0, by, 0, Math.PI / 2, 0, 0);
+    }
+    // 先端の死神ソケット＋宝玉
+    add(new THREE.ConeGeometry(0.045, 0.14, 6), steelMat, 0, 1.06, 0);
+    const gem = add(new THREE.OctahedronGeometry(0.036, 0), edgeMat, 0, 0.97, 0.026);
+    // 三日月型の巨大ブレード（3セグメントで鋭く弧を描く）
+    add(new THREE.BoxGeometry(0.28, 0.085, 0.018), steelMat, -0.14, 0.98, 0, 0, 0, 0.22);
+    add(new THREE.BoxGeometry(0.26, 0.068, 0.015), steelMat, -0.35, 0.90, 0, 0, 0, 0.62);
+    add(new THREE.ConeGeometry(0.042, 0.24, 4), steelMat, -0.49, 0.72, 0, 0, 0, 2.35);
+    // 内側の紫光エネルギー刃
+    add(new THREE.BoxGeometry(0.26, 0.022, 0.022), edgeMat, -0.15, 0.94, 0, 0, 0, 0.22);
+    add(new THREE.BoxGeometry(0.24, 0.020, 0.020), edgeMat, -0.34, 0.86, 0, 0, 0, 0.62);
+    add(new THREE.ConeGeometry(0.022, 0.18, 4), edgeMat, -0.46, 0.72, 0, 0, 0, 2.35);
+    // 後方のカウンタースパイク
+    add(new THREE.ConeGeometry(0.022, 0.14, 4), goldMat, 0.09, 0.99, 0, 0, 0, -1.4);
+
+    let curGlow = 0;
+    return {
+      group, gem, kind: 'scythe',
+      setGlow(g) { curGlow = Math.max(0, Math.min(1, +g || 0)); edgeMat.emissiveIntensity = 0.85 + curGlow * 1.4; },
+      setColor(hex) { if (hex != null) { edgeMat.color.setHex(hex); edgeMat.emissive.setHex(hex); } },
+      resetColor() { edgeMat.color.setHex(0xb870ff); edgeMat.emissive.setHex(0x7c2aff); },
+      update(dt, t) { if (t != null) edgeMat.emissiveIntensity = 0.85 + curGlow * 1.4 + 0.18 * Math.sin(t * 4.0); },
+      dispose() { for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
+    };
+  }
+
   function createSwordModel(THREE, wid) {
+    if (wid === 'scythe') return createScytheModel(THREE);
+
     const group = new THREE.Group();
     group.name = 'SwordModel_' + wid;
 
-    const geos = [];
-    const mats = [];
+    const geos = [], mats = [];
     const trackGeo = g => { geos.push(g); return g; };
     const trackMat = m => { mats.push(m); return m; };
     const addMesh = (geo, mat, x, y, z, rx, ry, rz, sx, sy, sz) => {
@@ -3931,7 +3998,6 @@ const SKY = {};
       return m;
     };
 
-    // 武器ごとのスペックと配色
     const SPEC = {
       shortsword: {
         bladeLen: 0.56, baseW: 0.044, thick: 0.015, tipStart: 0.74, widen: 0.004,
@@ -3961,212 +4027,194 @@ const SKY = {};
         bladeLen: 0.84, baseW: 0.052, thick: 0.017, tipStart: 0.76, widen: 0.005,
         bladeCol: 0xd8f4ff, bladeSpec: 0xffffff, fullerCol: 0x42c8ff,
         guardCol: 0xe4eef8, guardW: 0.27, gripLen: 0.20, gripCol: 0x1d3b66,
-        pommelCol: 0xd8e8f8, accentCol: 0x5ee6ff, style: 'mithril', glowBase: 0.45
+        pommelCol: 0xd8e8f8, accentCol: 0x5ee6ff, style: 'mithril', glowBase: 0.55
+      },
+      katana: {
+        bladeLen: 0.86, baseW: 0.026, thick: 0.011, tipStart: 0.86, widen: 0, curve: -0.055,
+        bladeCol: 0xf2f6ff, bladeSpec: 0xffffff, fullerCol: 0x9cb8e8,
+        guardCol: 0x262630, guardW: 0.11, gripLen: 0.24, gripCol: 0xe8e4dc,
+        pommelCol: 0xd4a848, accentCol: 0x90d0ff, style: 'katana', glowBase: 0.35
+      },
+      flamesword: {
+        bladeLen: 0.92, baseW: 0.064, thick: 0.020, tipStart: 0.75, widen: 0.008,
+        bladeCol: 0x342424, bladeSpec: 0xffa060, fullerCol: 0xff5a18,
+        guardCol: 0x2a1c1c, guardW: 0.32, gripLen: 0.22, gripCol: 0x421814,
+        pommelCol: 0xff8020, accentCol: 0xff4810, style: 'flame', glowBase: 0.95
+      },
+      excalibur: {
+        bladeLen: 0.96, baseW: 0.058, thick: 0.019, tipStart: 0.77, widen: 0.004,
+        bladeCol: 0xfffdf2, bladeSpec: 0xffffff, fullerCol: 0xffd858,
+        guardCol: 0xf2c648, guardW: 0.34, gripLen: 0.22, gripCol: 0x1a3878,
+        pommelCol: 0xf2c648, accentCol: 0x6ce8ff, style: 'excalibur', glowBase: 0.8
       }
     };
     const sp = SPEC[wid] || SPEC.shortsword;
+    const isGlowing = sp.style === 'mithril' || sp.style === 'flame' || sp.style === 'excalibur';
 
     const bladeMat = trackMat(new THREE.MeshPhongMaterial({
       color: sp.bladeCol,
       specular: sp.bladeSpec,
-      shininess: sp.style === 'mithril' ? 140 : 95,
-      emissive: sp.style === 'mithril' ? 0x104a68 : 0x090b0f,
-      emissiveIntensity: sp.style === 'mithril' ? 0.55 : 0.2,
+      shininess: isGlowing ? 140 : 100,
+      emissive: sp.style === 'mithril' ? 0x104a68 : sp.style === 'flame' ? 0x521204 : sp.style === 'excalibur' ? 0x302810 : 0x090b0f,
+      emissiveIntensity: isGlowing ? 0.65 : 0.2,
       flatShading: true
     }));
     const fullerMat = trackMat(new THREE.MeshPhongMaterial({
       color: sp.fullerCol,
-      specular: 0x90a8c0,
-      shininess: 60,
-      emissive: sp.style === 'mithril' ? 0x38d0ff : 0x000000,
-      emissiveIntensity: sp.style === 'mithril' ? 0.85 : 0,
-      flatShading: true
-    }));
-    const guardMat = trackMat(new THREE.MeshPhongMaterial({
-      color: sp.guardCol,
-      specular: 0xfff0d0,
-      shininess: 85,
-      flatShading: true
-    }));
-    const goldMat = trackMat(new THREE.MeshPhongMaterial({
-      color: 0xe2b652,
-      specular: 0xfff6cc,
-      shininess: 100,
-      flatShading: true
-    }));
-    const gripMat = trackMat(new THREE.MeshLambertMaterial({
-      color: sp.gripCol,
-      flatShading: true
-    }));
-    const pommelMat = trackMat(new THREE.MeshPhongMaterial({
-      color: sp.pommelCol,
       specular: 0xffffff,
-      shininess: 85,
+      shininess: 80,
+      emissive: sp.style === 'mithril' ? 0x38d0ff : sp.style === 'flame' ? 0xff4400 : sp.style === 'excalibur' ? 0xffd040 : 0x000000,
+      emissiveIntensity: isGlowing ? 0.95 : 0,
       flatShading: true
     }));
+    const guardMat = trackMat(new THREE.MeshPhongMaterial({ color: sp.guardCol, specular: 0xfff0d0, shininess: 90, flatShading: true }));
+    const goldMat = trackMat(new THREE.MeshPhongMaterial({ color: 0xe8bc52, specular: 0xfff6cc, shininess: 110, flatShading: true }));
+    const gripMat = trackMat(new THREE.MeshLambertMaterial({ color: sp.gripCol, flatShading: true }));
+    const pommelMat = trackMat(new THREE.MeshPhongMaterial({ color: sp.pommelCol, specular: 0xffffff, shininess: 85, flatShading: true }));
     const gemMat = trackMat(new THREE.MeshPhongMaterial({
-      color: sp.accentCol,
-      emissive: sp.accentCol,
-      emissiveIntensity: sp.glowBase || 0.25,
-      specular: 0xffffff,
-      shininess: 120,
-      flatShading: true
+      color: sp.accentCol, emissive: sp.accentCol, emissiveIntensity: sp.glowBase || 0.25,
+      specular: 0xffffff, shininess: 130, flatShading: true
     }));
 
     const guardY = 0.13;
 
-    // ---- 1. 剣身（ダイヤモンド断面＋切っ先） ----
+    // 1. 剣身
     const bladeGeo = makeDiamondBladeGeo(THREE, {
-      len: sp.bladeLen,
-      baseW: sp.baseW,
-      thick: sp.thick,
-      tipStart: sp.tipStart,
-      widen: sp.widen,
-      segs: sp.style === 'dagger' ? 6 : 8
+      len: sp.bladeLen, baseW: sp.baseW, thick: sp.thick, tipStart: sp.tipStart,
+      widen: sp.widen, curve: sp.curve || 0, segs: sp.style === 'katana' ? 12 : sp.style === 'dagger' ? 6 : 8
     });
-    const bladeMesh = addMesh(bladeGeo, bladeMat, 0, guardY + 0.012, 0);
+    addMesh(bladeGeo, bladeMat, 0, guardY + 0.012, 0);
 
-    // 樋（フラー／中央の溝またはミスリルルーンライン）
-    const fullerLen = sp.bladeLen * (sp.style === 'great' ? 0.62 : 0.56);
-    const fullerW = sp.baseW * (sp.style === 'mithril' ? 0.22 : 0.26);
-    addMesh(
-      new THREE.BoxGeometry(fullerW, fullerLen, sp.thick * (sp.style === 'mithril' ? 2.15 : 1.92)),
-      fullerMat,
-      0,
-      guardY + 0.03 + fullerLen * 0.5,
-      0
-    );
+    // 樋／発光ルーンライン
+    if (sp.style !== 'katana') {
+      const fullerLen = sp.bladeLen * (sp.style === 'great' || sp.style === 'excalibur' ? 0.65 : 0.56);
+      const fullerW = sp.baseW * (isGlowing ? 0.24 : 0.26);
+      addMesh(new THREE.BoxGeometry(fullerW, fullerLen, sp.thick * (isGlowing ? 2.15 : 1.92)), fullerMat, 0, guardY + 0.03 + fullerLen * 0.5, 0);
+    }
 
-    // 大剣だけの追加ディテール：リカッソ（根元の補強＆切り欠き歯）
+    // 武器ごとの独自装飾
     if (sp.style === 'great') {
       addMesh(new THREE.BoxGeometry(sp.baseW * 2.1, 0.11, sp.thick * 1.65), guardMat, 0, guardY + 0.065, 0);
       addMesh(new THREE.BoxGeometry(sp.baseW * 2.35, 0.022, sp.thick * 1.75), goldMat, 0, guardY + 0.125, 0);
-      // 剣身の側面スパイク
       addMesh(new THREE.ConeGeometry(0.024, 0.06, 4), guardMat, sp.baseW * 1.05, guardY + 0.18, 0, 0, 0, -Math.PI / 2.2);
       addMesh(new THREE.ConeGeometry(0.024, 0.06, 4), guardMat, -sp.baseW * 1.05, guardY + 0.18, 0, 0, 0, Math.PI / 2.2);
-    }
-
-    // ミスリルの剣だけの追加ディテール：刃の根元の翼装飾＆ルーン節
-    const glowMeshes = [];
-    if (sp.style === 'mithril') {
-      for (let i = 0; i < 3; i++) {
-        const ry = guardY + 0.12 + i * 0.14;
-        const r = addMesh(new THREE.OctahedronGeometry(0.014, 0), gemMat, 0, ry, 0, 0, 0, 0, 0.9, 1.8, 1.35);
-        glowMeshes.push(r);
-      }
-      // 刃元を包む聖銀のウイング
+    } else if (sp.style === 'mithril') {
+      for (let i = 0; i < 3; i++) addMesh(new THREE.OctahedronGeometry(0.014, 0), gemMat, 0, guardY + 0.12 + i * 0.14, 0, 0, 0, 0, 0.9, 1.8, 1.35);
       addMesh(new THREE.ConeGeometry(0.026, 0.12, 4), guardMat, sp.baseW * 1.15, guardY + 0.08, 0, 0, 0, -0.35);
       addMesh(new THREE.ConeGeometry(0.026, 0.12, 4), guardMat, -sp.baseW * 1.15, guardY + 0.08, 0, 0, 0, 0.35);
+    } else if (sp.style === 'flame') {
+      // 紅蓮魔剣の鋸歯フレイムスパイク（左右3対）
+      for (let i = 0; i < 3; i++) {
+        const sy = guardY + 0.18 + i * 0.19;
+        addMesh(new THREE.ConeGeometry(0.024, 0.08, 4), fullerMat, sp.baseW * 1.02, sy, 0, 0, 0, -1.15);
+        addMesh(new THREE.ConeGeometry(0.024, 0.08, 4), fullerMat, -sp.baseW * 1.02, sy, 0, 0, 0, 1.15);
+      }
+    } else if (sp.style === 'excalibur') {
+      // 聖剣の黄金双翼装飾
+      addMesh(new THREE.ConeGeometry(0.032, 0.16, 4), goldMat, sp.baseW * 1.25, guardY + 0.11, 0, 0, 0, -0.45);
+      addMesh(new THREE.ConeGeometry(0.032, 0.16, 4), goldMat, -sp.baseW * 1.25, guardY + 0.11, 0, 0, 0, 0.45);
+      for (let i = 0; i < 4; i++) addMesh(new THREE.OctahedronGeometry(0.013, 0), gemMat, 0, guardY + 0.16 + i * 0.15, 0, 0, 0, 0, 1.0, 1.6, 1.45);
     }
 
-    // ---- 2. 鍔（クロスガード） ----
-    // 中央の台座ブロック
-    const coreH = sp.style === 'great' ? 0.046 : 0.034;
-    const coreD = sp.style === 'great' ? 0.048 : 0.036;
-    addMesh(new THREE.BoxGeometry(sp.baseW * 2.2, coreH, coreD), guardMat, 0, guardY, 0);
+    // 2. 鍔（日本刀は丸鍔、それ以外はクロスガード）
+    const coreH = sp.style === 'great' || sp.style === 'excalibur' ? 0.046 : 0.034;
+    const coreD = sp.style === 'great' || sp.style === 'excalibur' ? 0.048 : 0.036;
+    let gemMesh;
+    if (sp.style === 'katana') {
+      // 鎺（はばき）＋丸鍔（つば）
+      addMesh(new THREE.BoxGeometry(sp.baseW * 2.2, 0.032, sp.thick * 2.2), goldMat, 0, guardY + 0.02, 0);
+      addMesh(new THREE.CylinderGeometry(0.056, 0.056, 0.014, 14), guardMat, 0, guardY, 0);
+      addMesh(new THREE.TorusGeometry(0.055, 0.005, 6, 14), goldMat, 0, guardY, 0, Math.PI / 2, 0, 0);
+      gemMesh = addMesh(new THREE.OctahedronGeometry(0.012, 0), gemMat, 0, guardY, 0.048);
+    } else {
+      addMesh(new THREE.BoxGeometry(sp.baseW * 2.2, coreH, coreD), guardMat, 0, guardY, 0);
+      const armLen = sp.guardW * 0.5;
+      const tilt = sp.style === 'dagger' ? -0.25 : sp.style === 'mithril' || sp.style === 'excalibur' ? 0.36 : sp.style === 'flame' ? 0.42 : sp.style === 'great' ? 0.24 : 0.16;
+      const armH = sp.style === 'great' || sp.style === 'excalibur' ? 0.032 : 0.022;
+      const armD = sp.style === 'great' || sp.style === 'excalibur' ? 0.034 : 0.024;
+      addMesh(new THREE.BoxGeometry(armLen, armH, armD), guardMat, armLen * 0.48, guardY + Math.sin(tilt) * armLen * 0.32, 0, 0, 0, tilt);
+      addMesh(new THREE.BoxGeometry(armLen, armH, armD), guardMat, -armLen * 0.48, guardY + Math.sin(tilt) * armLen * 0.32, 0, 0, 0, -tilt);
 
-    // 左右の鍔アーム（角度をつけて剣先側へ少し反らせる）
-    const armLen = sp.guardW * 0.5;
-    const tilt = sp.style === 'dagger' ? -0.25 : sp.style === 'mithril' ? 0.36 : sp.style === 'great' ? 0.24 : 0.16;
-    const armH = sp.style === 'great' ? 0.032 : 0.022;
-    const armD = sp.style === 'great' ? 0.034 : 0.024;
-    addMesh(new THREE.BoxGeometry(armLen, armH, armD), guardMat, armLen * 0.48, guardY + Math.sin(tilt) * armLen * 0.32, 0, 0, 0, tilt);
-    addMesh(new THREE.BoxGeometry(armLen, armH, armD), guardMat, -armLen * 0.48, guardY + Math.sin(tilt) * armLen * 0.32, 0, 0, 0, -tilt);
-
-    // 鍔の両端の飾り（先端コーン／丸玉）
-    const tipX = armLen * 0.96;
-    const tipY = guardY + Math.sin(tilt) * armLen * 0.65;
-    if (sp.style === 'long' || sp.style === 'short') {
-      addMesh(new THREE.OctahedronGeometry(0.022, 0), goldMat, tipX, tipY, 0);
-      addMesh(new THREE.OctahedronGeometry(0.022, 0), goldMat, -tipX, tipY, 0);
-    } else if (sp.style === 'great' || sp.style === 'mithril') {
-      addMesh(new THREE.ConeGeometry(0.022, 0.06, 4), sp.style === 'mithril' ? goldMat : guardMat, tipX + 0.015, tipY + 0.015, 0, 0, 0, -Math.PI / 2 + tilt);
-      addMesh(new THREE.ConeGeometry(0.022, 0.06, 4), sp.style === 'mithril' ? goldMat : guardMat, -tipX - 0.015, tipY + 0.015, 0, 0, 0, Math.PI / 2 - tilt);
+      const tipX = armLen * 0.96, tipY = guardY + Math.sin(tilt) * armLen * 0.65;
+      if (sp.style === 'long' || sp.style === 'short') {
+        addMesh(new THREE.OctahedronGeometry(0.022, 0), goldMat, tipX, tipY, 0);
+        addMesh(new THREE.OctahedronGeometry(0.022, 0), goldMat, -tipX, tipY, 0);
+      } else {
+        const tipMat = sp.style === 'flame' ? fullerMat : (sp.style === 'mithril' || sp.style === 'excalibur' ? goldMat : guardMat);
+        addMesh(new THREE.ConeGeometry(0.024, 0.07, 4), tipMat, tipX + 0.015, tipY + 0.015, 0, 0, 0, -Math.PI / 2 + tilt);
+        addMesh(new THREE.ConeGeometry(0.024, 0.07, 4), tipMat, -tipX - 0.015, tipY + 0.015, 0, 0, 0, Math.PI / 2 - tilt);
+      }
+      const gemR = sp.style === 'great' || sp.style === 'flame' || sp.style === 'excalibur' ? 0.024 : sp.style === 'mithril' ? 0.02 : 0.014;
+      gemMesh = addMesh(new THREE.OctahedronGeometry(gemR, 0), gemMat, 0, guardY, coreD * 0.48, 0, 0, 0, 0.9, 1.15, 0.65);
+      addMesh(new THREE.OctahedronGeometry(gemR, 0), gemMat, 0, guardY, -coreD * 0.48, 0, 0, 0, 0.9, 1.15, 0.65);
     }
 
-    // 鍔中央の宝石／メダリオン（表裏）
-    const gemR = sp.style === 'great' ? 0.022 : sp.style === 'mithril' ? 0.02 : 0.014;
-    const gemMesh = addMesh(new THREE.OctahedronGeometry(gemR, 0), gemMat, 0, guardY, coreD * 0.48, 0, 0, 0, 0.9, 1.15, 0.65);
-    addMesh(new THREE.OctahedronGeometry(gemR, 0), gemMat, 0, guardY, -coreD * 0.48, 0, 0, 0, 0.9, 1.15, 0.65);
-    glowMeshes.push(gemMesh);
-
-    // ---- 3. 柄（革巻きグリップ＋金属リング） ----
-    const gripTop = guardY - coreH * 0.5;
+    // 3. 柄
+    const gripTop = guardY - (sp.style === 'katana' ? 0.008 : coreH * 0.5);
     const gripBot = gripTop - sp.gripLen;
     const gripRTop = sp.style === 'great' ? 0.022 : 0.017;
     const gripRBot = sp.style === 'great' ? 0.019 : 0.015;
     addMesh(new THREE.CylinderGeometry(gripRTop, gripRBot, sp.gripLen, 8), gripMat, 0, (gripTop + gripBot) * 0.5, 0, 0, 0, 0, 1.15, 1, 0.85);
-
-    // 革巻きのリブリング（握り感を出す）
-    const ringsN = sp.style === 'great' ? 5 : 3;
+    const ringsN = sp.style === 'katana' ? 6 : sp.style === 'great' ? 5 : 3;
     for (let i = 1; i <= ringsN; i++) {
       const ry = gripBot + (sp.gripLen * i) / (ringsN + 1);
       addMesh(new THREE.TorusGeometry(gripRTop * 1.02, 0.004, 5, 10), i === Math.ceil(ringsN / 2) ? goldMat : pommelMat, 0, ry, 0, Math.PI / 2, 0, 0);
     }
 
-    // ---- 4. 柄頭（ポンメル） ----
+    // 4. 柄頭
     const pomR = sp.style === 'great' ? 0.032 : 0.024;
     addMesh(new THREE.OctahedronGeometry(pomR, 0), pommelMat, 0, gripBot - pomR * 0.65, 0, 0, 0, 0, 1, 1.15, 0.9);
-    if (sp.style === 'mithril') {
-      const pg = addMesh(new THREE.OctahedronGeometry(0.016, 0), gemMat, 0, gripBot - pomR * 1.3, 0);
-      glowMeshes.push(pg);
-    }
+    if (isGlowing) addMesh(new THREE.OctahedronGeometry(0.016, 0), gemMat, 0, gripBot - pomR * 1.3, 0);
 
-    // ---- 5. API（杖モデルと同じ契約で IK.updateWeaponModel から動かせる） ----
     const baseColor = sp.accentCol;
     const baseEmissive = sp.glowBase || 0.25;
     let curGlow = 0;
 
     return {
-      group,
-      gem: gemMesh,
-      kind: wid,
+      group, gem: gemMesh, kind: wid,
       setGlow(g) {
         curGlow = Math.max(0, Math.min(1, +g || 0));
         gemMat.emissiveIntensity = baseEmissive + curGlow * 1.3;
-        if (sp.style === 'mithril') {
-          fullerMat.emissiveIntensity = 0.75 + curGlow * 1.2;
-          bladeMat.emissiveIntensity = 0.45 + curGlow * 0.6;
+        if (isGlowing) {
+          fullerMat.emissiveIntensity = 0.85 + curGlow * 1.3;
+          bladeMat.emissiveIntensity = 0.5 + curGlow * 0.65;
         }
       },
       setColor(hex) {
         if (hex == null) return;
-        gemMat.color.setHex(hex);
-        gemMat.emissive.setHex(hex);
-        if (sp.style === 'mithril') fullerMat.emissive.setHex(hex);
+        gemMat.color.setHex(hex); gemMat.emissive.setHex(hex);
+        if (isGlowing) fullerMat.emissive.setHex(hex);
       },
       resetColor() {
-        gemMat.color.setHex(baseColor);
-        gemMat.emissive.setHex(baseColor);
+        gemMat.color.setHex(baseColor); gemMat.emissive.setHex(baseColor);
         if (sp.style === 'mithril') fullerMat.emissive.setHex(0x38d0ff);
+        else if (sp.style === 'flame') fullerMat.emissive.setHex(0xff4400);
+        else if (sp.style === 'excalibur') fullerMat.emissive.setHex(0xffd040);
       },
       update(dt, t) {
-        if (sp.style === 'mithril' && t != null) {
-          const pulse = 0.14 * Math.sin(t * 3.2);
-          fullerMat.emissiveIntensity = Math.max(0.4, 0.85 + curGlow * 1.2 + pulse);
+        if (isGlowing && t != null) {
+          const pulse = 0.18 * Math.sin(t * (sp.style === 'flame' ? 5.2 : 3.4));
+          fullerMat.emissiveIntensity = Math.max(0.45, 0.92 + curGlow * 1.3 + pulse);
         }
       },
-      dispose() {
-        for (const g of geos) g.dispose();
-        for (const m of mats) m.dispose();
-      }
+      dispose() { for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
     };
   }
 
-  // S.WEAPON_MODELS に剣ファクトリを追加
   if (S.WEAPON_MODELS) {
-    S.WEAPON_MODELS.SWORD_IDS = ['shortsword', 'dagger', 'longsword', 'greatsword', 'mithril'];
+    S.WEAPON_MODELS.SWORD_IDS = ['shortsword', 'dagger', 'longsword', 'greatsword', 'mithril', 'katana', 'flamesword', 'excalibur', 'scythe'];
     S.WEAPON_MODELS.isSword = id => S.WEAPON_MODELS.SWORD_IDS.indexOf(id) >= 0;
-    S.WEAPON_MODELS.createSword = function (wid) {
-      return createSwordModel(THREE, wid);
-    };
-    // 剣のカメラ手元オフセット（手なし・大きめ・体に近づけて柄先が自然に画面下端へ収まる構え）
+    S.WEAPON_MODELS.createSword = wid => createSwordModel(THREE, wid);
     S.WEAPON_MODELS.CFG.view = Object.assign(S.WEAPON_MODELS.CFG.view || {}, {
       shortsword: { x: -0.02, y: -0.11, z: 0.14, rx: 0.06, ry: -0.32, rz: 0.14, scale: 1.06 },
       dagger:     { x: -0.02, y: -0.08, z: 0.17, rx: 0.08, ry: -0.35, rz: 0.16, scale: 1.08 },
       longsword:  { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.01 },
       greatsword: { x:  0.00, y: -0.18, z: 0.09, rx: 0.04, ry: -0.28, rz: 0.15, scale: 0.98 },
-      mithril:    { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.02 }
+      mithril:    { x: -0.02, y: -0.14, z: 0.12, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.02 },
+      katana:     { x: -0.02, y: -0.14, z: 0.13, rx: 0.08, ry: -0.22, rz: 0.16, scale: 1.04 },
+      flamesword: { x: -0.01, y: -0.16, z: 0.11, rx: 0.05, ry: -0.30, rz: 0.14, scale: 1.00 },
+      excalibur:  { x: -0.01, y: -0.16, z: 0.11, rx: 0.05, ry: -0.30, rz: 0.13, scale: 1.00 },
+      scythe:     { x:  0.03, y: -0.24, z: 0.08, rx: 0.05, ry: -0.18, rz: 0.10, scale: 0.92 }
     });
   }
 })(SKY);
@@ -8188,6 +8236,8 @@ const SKY = {};
     updateFx(dt);
     IK.updateScreenFx();
     if (rt.area === 'town') { updateSpawns(dt); updateEnemies(dt); updateAllies(dt); updateSummons(dt); }
+    else if (rt.area !== 'heaven') { updateEnemies(dt); updateAllies(dt); updateSummons(dt); }
+    if (IK.ex) { if (IK.ex.updateStageTick) IK.ex.updateStageTick(dt); if (IK.ex.updateCombatTick) IK.ex.updateCombatTick(dt); }
     IK.updateNPCs(dt);
     // 回復
     const mhp = IK.maxHp(ik), mmp = IK.maxMp(ik);
@@ -8282,7 +8332,7 @@ const SKY = {};
   IK.eye = eye; IK.vdir = vdir;
   function attack() {
     const ik = K(), rt = IK.rt, p = IK.p;
-    if (rt.attackCd > 0 || rt.collapseT > 0 || rt.area !== 'town' && rt.area !== 'heaven') return;
+    if (rt.attackCd > 0 || rt.collapseT > 0) return;
     const w = IK.weapon();
     if (rt.swallow) { rt.swallow.t -= 0.4; rt.attackCd = 0.25; rt.swingT = 0.3; snd('hit'); damageEnemy(rt.swallow.en, w.dmg * physMul() * 0.5, {}); return; }
     if (p.stamina < 3) { ui('msg', '息が切れている', 'warn'); return; }
@@ -8290,7 +8340,8 @@ const SKY = {};
     rt.attackCd = w.cd; rt.swingT = 0.3; rt.swingK = 1;
     snd('swing');
     delete rt.buffs.hide;
-    rt.pendingMelee = { t: 0.1, mult: 1 };
+    const exSwing = IK.ex && IK.ex.onPlayerSwing ? IK.ex.onPlayerSwing() : { mult: 1 };
+    rt.pendingMelee = Object.assign({ t: 0.09, mult: 1 }, exSwing);
   }
   function meleeHit(o) {
     const ik = K(), rt = IK.rt, w = IK.weapon();
@@ -8309,9 +8360,9 @@ const SKY = {};
     if (!list.length) return;
     for (const en of list) {
       if (ik.skills.a_devotion && rand() < 0.35) { if (rt.t - (rt.msgCool.miss || -9) > 2) { rt.msgCool.miss = rt.t; ui('msg', '攻撃がぜんぜん当たらない！', 'warn'); } snd('swing', { vol: 0.4 }); continue; }
-      const crit = rand() < IK.stat(ik, 'dex') * 0.012;
+      const crit = rand() < (IK.stat(ik, 'dex') * 0.012 + (w.critBonus || 0));
       const dmg = w.dmg * physMul() * (o.mult || 1) * (o.pm || 1) * (crit ? 1.8 : 1);
-      damageEnemy(en, dmg, { kx: d.x, kz: d.z, stun: o.stun, drain: o.drain, mpDrain: o.mpDrain });
+      damageEnemy(en, dmg, { kx: d.x, kz: d.z, stun: o.stun, drain: o.drain, mpDrain: o.mpDrain, crit });
       if (crit && rt.t - (rt.msgCool.crit || -9) > 1.5) { rt.msgCool.crit = rt.t; ui('msg', '会心の一撃！', 'good'); }
     }
     snd('hit');
@@ -8330,6 +8381,7 @@ const SKY = {};
     if (o.mpDrain) ik.mp = Math.min(IK.maxMp(ik), ik.mp + o.mpDrain * (ik.items.bone_ring ? 1.5 : 1));
     if (en.def.flee) en.state = 'flee'; else { en.state = 'chase'; en.alert = 8; }
     spark(en.x, en.y + en.def.height, en.z, en.def.undead ? 0xe0e0ff : en.type === 'cabbage' ? 0x9fe060 : 0xb04020);
+    if (IK.ex && IK.ex.onEnemyDamaged) IK.ex.onEnemyDamaged(en, dmg, !!o.crit);
     if (en.hp <= 0) killEnemy(en, true);
   }
   IK.damageEnemy = damageEnemy;
@@ -8342,6 +8394,7 @@ const SKY = {};
     ik.kills[en.type] = (ik.kills[en.type] || 0) + 1;
     st.stats.kills++;
     IK.gainExp(en.def.exp);
+    if (IK.ex && IK.ex.onEnemyKilled) IK.ex.onEnemyKilled(en);
     // 落とし物
     const got = [];
     const luk = IK.stat(ik, 'luk');
@@ -8453,7 +8506,8 @@ const SKY = {};
   // self: 自分の行動によるダメージ（自分の爆裂魔法・竜の置き土産など）。爆裂の詠唱を止めない
   IK.hurt = function (dmg, cause, silent, self) {
     const ik = K(), rt = IK.rt;
-    if (rt.deadT > 0 || rt.area !== 'town' || IK.transit) return;
+    if (rt.deadT > 0 || rt.area === 'heaven' || IK.transit) return;
+    if (IK.ex && IK.ex.filterIncomingDamage) { dmg = IK.ex.filterIncomingDamage(dmg, cause); if (dmg <= 0) return; }
     if (S.dev && S.dev.god) return;   // 開発者ツールの「無敵」（飛行艇の世界と共通）
     let m = 1 - D.ARMORS[ik.armor].def;
     if (ik.skills.k_iron) m *= 0.8;
@@ -8559,6 +8613,7 @@ const SKY = {};
     if (magic && rt.sealT > 0) { ui('msg', '大召喚の反動で魔法が使えない（あと' + Math.ceil(rt.sealT) + '秒）', 'warn'); snd('deny'); return; }
     if (magic && rt.buffs.rage > 0) { ui('msg', '狂化中は魔法が使えない', 'warn'); snd('deny'); return; }
     const mpc = IK.mpCost(ik, sk), stc = IK.stCost(ik, sk);
+    if (sk.kind && sk.kind.indexOf('ex_') === 0 && IK.ex && IK.ex.castExtraSkill) { IK.ex.castExtraSkill(sk); return; }
     if (sk.kind === 'explosion') {
       if (ik.mp < IK.maxMp(ik) * 0.7) { ui('msg', '魔力が足りない。爆裂魔法には最大魔力の7割以上が必要だ', 'warn'); snd('deny'); return; }
       if (rt.chant) return;
@@ -8758,6 +8813,7 @@ const SKY = {};
     if (!sk) return;
     const mf = IK.mfx();
     if (!mf) { ui('msg', '開発者ツール: この環境では魔法の演出が使えない', 'warn'); return; }
+    if (sk.kind && sk.kind.indexOf('ex_') === 0 && IK.ex && IK.ex.castExtraSkill) { IK.ex.castExtraSkill(sk); return; }
     if (sk.kind === 'explosion') {
       const pt = groundPoint(sk.dist), dist = Math.hypot(pt.x - p.x, pt.z - p.z);
       const ex = mf.explosion(pt.x, pt.y, pt.z, sk.r, { chant: S.IK_EXPLOSION_CHANT, from: handPos(), near: 1 });
@@ -9014,7 +9070,7 @@ const SKY = {};
   // ================= 敵 =================
   function spawnEnemy(type, x, z, zone) {
     const def = D.ENEMIES[type];
-    const y = W.townGround(x, z) + (def.fly ? def.height : 0);
+    const y = W.groundAt(x, z) + (def.fly ? def.height : 0);
     const en = { id: Math.random().toString(36).slice(2), type, def, x, z, y, hx: x, hz: z, hp: def.hp, state: 'idle', t: rand() * 3, cd: 1, yaw: rand() * 6, wx: x, wz: z, alert: 0, kx: 0, kz: 0, stunT: 0, slowT: 0, weakT: 0, tauntT: 0, zone, hop: rand() * 3 };
     en.model = IK.makeEnemyModel(type);
     en.model.position.set(x, y, z);
@@ -9230,6 +9286,8 @@ const SKY = {};
     };
     const N = IK.npc;
     const npcAt = (id, label, act, h) => { const n = N[id]; if (!n || !n.model.visible || n.area !== rt.area) return; consider({ label, act, id }, n.model.position.x, n.model.position.y + (h || 1.5), n.model.position.z, 4.2); };
+    const exSpot = IK.ex && IK.ex.checkInteract ? IK.ex.checkInteract() : null;
+    if (exSpot) consider({ label: exSpot.label, act: exSpot.act }, exSpot.x, W.groundAt(exSpot.x, exSpot.z) + 1.5, exSpot.z, 5.5);
     if (rt.area === 'heaven') {
       npcAt('luminaH', '女神ルミナと話す', 'lumina');
       consider({ label: '異世界への門をくぐる', act: 'portal' }, -11, 2.5, -4, 4.5);
@@ -9331,6 +9389,8 @@ const SKY = {};
   IK.updateEnv = function () {
     const rt = IK.rt, sc = IK.scene;
     if (!sc) return;
+    const exSpot = IK.ex && IK.ex.checkInteract ? IK.ex.checkInteract() : null;
+    if (exSpot) consider({ label: exSpot.label, act: exSpot.act }, exSpot.x, W.groundAt(exSpot.x, exSpot.z) + 1.5, exSpot.z, 5.5);
     if (rt.area === 'heaven') {
       sc.background.setRGB(0.95, 0.94, 0.9); sc.fog.color.setRGB(0.95, 0.94, 0.9); sc.fog.near = 40; sc.fog.far = 260;
       IK.hemi.intensity = 0.95; IK.sun.intensity = 0.55; IK.sun.position.set(30, 80, 40);
@@ -10134,7 +10194,9 @@ const SKY = {};
     el.region.textContent = place;
     const hh = Math.floor(st.hour), mm = Math.floor((st.hour - hh) * 60);
     el.clock.textContent = st.day + '日目 ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
-    el.weather.textContent = rt.area === 'heaven' ? '雲の上' : IK.isNight() ? '夜' : '晴れ';
+    const exSt = D.EX_STAGES && D.EX_STAGES[rt.area];
+    if (exSt) { el.region.textContent = exSt.name; el.weather.textContent = exSt.weather; }
+    else el.weather.textContent = rt.area === 'heaven' ? '雲の上' : IK.isNight() ? '夜' : '晴れ';
     S.ui.setGauge(el.hp, el.hpNum, ik.hp, mhp, { low: 0.3, warn: el.hpWarn, lowText: '危険' });
     S.ui.setGauge(el.st, el.stNum, p.stamina, 100, { low: 0.25, out: 0.02, warn: el.stWarn, lowText: '残りわずか', outText: '息切れ' });
     el.vitals.classList.toggle('low', low);
@@ -10347,7 +10409,10 @@ const SKY = {};
     ['marsh', '湿った草原の奥（親分）', 'town', 150, 270, Math.PI],
     ['gate', '町の東の門の外', 'town', 118, -12, -Math.PI / 2],
     ['rocks', '西の岩場（山猫）', 'town', -215, -130, 2.3],
-    ['tavern', '酒場の隅（ロイド）', 'town', -3, -37, 0]
+    ['tavern', '酒場の隅（ロイド）', 'town', -3, -37, 0],
+    ['ruins', '★新ステージ：蒼穹の古代遺跡', 'ruins', 0, 46, 0],
+    ['volcano', '★新ステージ：紅蓮の火山渓谷', 'volcano', 0, 52, 0],
+    ['abyss', '★新ステージ：星天の無限闘技場', 'abyss', 0, 36, 0]
   ];
   X.warp = id => {
     if (!IK.inWorld()) return '異世界にいるときだけ使える';
@@ -10363,7 +10428,7 @@ const SKY = {};
   };
   X.spawn = (type, n) => {
     if (!IK.inWorld()) return '異世界にいるときだけ使える';
-    if (IK.rt.area !== 'town') return '敵は町（と町のまわり）にだけ出せる。天界では出せない';
+    if (IK.rt.area === 'heaven') return '天界では敵を出せない（町・遺跡・火山・闘技場で出せます）';
     const def = D.ENEMIES[type]; if (!def) return '敵の種類がない';
     const p = IK.p, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
     for (let i = 0; i < n; i++) {
@@ -10873,6 +10938,1184 @@ const SKY = {};
       ui('msg', 'ふっと景色が切り替わった。飛行艇の甲板だ（燃料 -' + cost + 'L・今日あと' + homeLeft(st) + '回）', 'good');
     });
   }
+})(SKY);
+
+/* ==== 80_isekai_expansion_data.js ====
+ * 大型拡張データ：伝説武器4種・奥義/上級魔法4種・新モンスター＆ボス7種・新クエスト
+ */
+(function (S) {
+  const D = S.IKD;
+  if (!D) return;
+
+  // ---- 新武器 4種（すべて専用3Dモデル＆固有特性つき） ----
+  Object.assign(D.WEAPONS, {
+    katana: {
+      name: '白銀の日本刀・月影', dmg: 34, cd: 0.36, range: 3.1, price: 850, kind: 'blade',
+      critBonus: 0.25, slashCol: 0xb8ecff, desc: '居合の超高速連撃と高い会心率を誇る白銀の業物'
+    },
+    flamesword: {
+      name: '紅蓮の魔剣・イグニス', dmg: 44, cd: 0.56, range: 3.3, price: 1400, kind: 'blade',
+      burn: true, slashCol: 0xff5a18, desc: '溶岩の核を宿す魔剣。斬りつけた敵を炎上させ追加ダメージ'
+    },
+    excalibur: {
+      name: '聖剣・アストラルカリバー', dmg: 56, cd: 0.50, range: 3.5, price: 2400, kind: 'blade',
+      wave: true, magic: 1.35, slashCol: 0xffe478, desc: '星光を放つ伝説の聖剣。振るたびに光の斬撃波が飛ぶ'
+    },
+    scythe: {
+      name: '冥界の大鎌・リーパー', dmg: 48, cd: 0.68, range: 3.9, price: 1800, kind: 'blade',
+      drain: 0.22, slashCol: 0xc068ff, desc: '超リーチの死神の大鎌。与えたダメージの22%を体力として吸収'
+    }
+  });
+  for (const id of ['katana', 'flamesword', 'excalibur', 'scythe']) {
+    if (D.SHOP_WEAPONS.indexOf(id) < 0) D.SHOP_WEAPONS.push(id);
+  }
+
+  // ---- 新スキル・奥義 4種 ----
+  const NEW_SKILLS = [
+    {
+      id: 'm_meteor', name: 'メテオストライク', cat: 'magic', tier: '奥義', kind: 'ex_meteor',
+      mp: 38, cd: 7, cost: 3, elem: 'fire', power: 92, radius: 11,
+      desc: '空から巨大な隕石群を降り注がせ、広範囲の敵を焼き尽くす禁呪級の星落とし魔法。'
+    },
+    {
+      id: 'm_thunderstorm', name: '裁きの雷嵐', cat: 'magic', tier: '奥義', kind: 'ex_thunder',
+      mp: 32, cd: 5.5, cost: 3, elem: 'thunder', power: 78, radius: 18,
+      desc: '周囲の敵すべてに天から極太の雷柱を連続落雷させ、感電・スタンさせる。'
+    },
+    {
+      id: 's_bladewave', name: '月牙天衝', cat: 'melee', tier: '奥義', kind: 'ex_wave',
+      mp: 14, cd: 2.2, cost: 2, elem: 'light', power: 58,
+      desc: '巨大な三日月状の光の斬撃波を前方へ放ち、直線上の敵をまとめて貫通する。'
+    },
+    {
+      id: 's_blink', name: '閃光ステップ', cat: 'melee', tier: '奥義', kind: 'ex_blink',
+      mp: 10, cd: 2.0, cost: 2, elem: 'wind', power: 42,
+      desc: '視線方向へ一瞬で14mワープしつつ、通過した敵すべてを閃光の一撃で斬り抜ける。'
+    }
+  ];
+  for (const sk of NEW_SKILLS) {
+    if (!D.SKILL[sk.id]) {
+      D.SKILLS.push(sk);
+      D.SKILL[sk.id] = sk;
+    }
+  }
+  D.ELEM_COL = Object.assign(D.ELEM_COL || {}, { light: 0xffe680, thunder: 0x7ce8ff });
+
+  // ---- 新モンスター＆ステージボス 7種 ----
+  Object.assign(D.ENEMIES, {
+    golem: {
+      name: '古代ゴーレム', hp: 160, dmg: 22, speed: 3.2, range: 2.8, sight: 28, cd: 1.7, radius: 1.3, height: 2.8,
+      exp: 55, gold: [40, 55], col: 0x7a8899, drops: { potion: [1, 1] }
+    },
+    wisp: {
+      name: 'ルーンウィスプ', hp: 85, dmg: 16, speed: 5.4, range: 2.4, sight: 32, cd: 1.5, radius: 0.7, height: 2.0, fly: true,
+      exp: 42, gold: [32, 43], col: 0x60d8ff, drops: { ether: [1, 1] }
+    },
+    boss_guardian: {
+      name: '遺跡の守護巨兵・アークガーディアン', title: '蒼穹の古代遺跡 BOSS', boss: true,
+      hp: 950, dmg: 34, speed: 3.8, range: 4.2, sight: 45, cd: 2.1, radius: 2.2, height: 5.2,
+      exp: 360, gold: [382, 517], col: 0x5c80b8, rewardWeapon: 'katana', specialCd: 4.5
+    },
+    magma_slime: {
+      name: 'マグマスライム', hp: 145, dmg: 24, speed: 4.1, range: 2.3, sight: 26, cd: 1.6, radius: 1.0, height: 1.3,
+      exp: 60, gold: [44, 59], col: 0xff5a18, drops: { potion: [1, 1] }
+    },
+    flame_knight: {
+      name: 'フレイムナイト', hp: 230, dmg: 30, speed: 4.8, range: 2.9, sight: 30, cd: 1.4, radius: 1.0, height: 2.5,
+      exp: 88, gold: [64, 87], col: 0xb82e18, drops: { ether: [1, 1] }
+    },
+    boss_dragon: {
+      name: '焔竜・イグニスドレイク', title: '紅蓮の火山渓谷 BOSS', boss: true,
+      hp: 1500, dmg: 44, speed: 5.2, range: 5.2, sight: 50, cd: 2.0, radius: 2.8, height: 4.6,
+      exp: 620, gold: [680, 919], col: 0xd93018, rewardWeapon: 'flamesword', specialCd: 4.0
+    },
+    boss_demon: {
+      name: '星界の魔王・アストラルロード', title: '星天の無限闘技場 FINAL BOSS', boss: true,
+      hp: 2400, dmg: 54, speed: 5.8, range: 4.5, sight: 55, cd: 1.7, radius: 2.0, height: 4.8,
+      exp: 1200, gold: [1530, 2070], col: 0x5c24a8, rewardWeapon: 'excalibur', specialCd: 3.4
+    }
+  });
+
+  // ---- 新クエスト ----
+  const NEW_QUESTS = [
+    { id: 'q_ruins_boss', name: '【蒼穹の遺跡】守護巨兵の討伐', type: 'boss', target: 'boss_guardian', n: 1, reward: 600, exp: 300, minLv: 1, desc: '町の広場にある青い転移門から「蒼穹の古代遺跡」へ向かい、守護巨兵アークガーディアンを倒せ。' },
+    { id: 'q_volcano_boss', name: '【紅蓮の火山】焔竜イグニス討伐', type: 'boss', target: 'boss_dragon', n: 1, reward: 1200, exp: 600, minLv: 1, desc: '赤い転移門から「紅蓮の火山渓谷」へ向かい、焔竜イグニスドレイクを打ち倒せ。' },
+    { id: 'q_abyss_boss', name: '【星天の闘技場】星界の魔王を撃破せよ', type: 'boss', target: 'boss_demon', n: 1, reward: 2500, exp: 1200, minLv: 1, desc: '紫の転移門から「星天の無限闘技場」へ挑み、Wave 5 に降臨する魔王アストラルロードを討伐せよ。' }
+  ];
+  for (const q of NEW_QUESTS) {
+    if (!D.QUEST[q.id]) {
+      D.QUESTS.push(q);
+      D.QUEST[q.id] = q;
+    }
+  }
+
+  // ---- 拡張ステージ定義 ----
+  D.EX_STAGES = {
+    ruins: {
+      id: 'ruins', name: '蒼穹の古代遺跡', sub: '空に浮かぶ星紋神殿と浮遊クリスタル',
+      weather: '星霧の夕暮れ', bound: 130, portalCol: 0x48b8ff,
+      spawn: { x: 0, y: 0, z: 46, yaw: 0 }
+    },
+    volcano: {
+      id: 'volcano', name: '紅蓮の火山渓谷', sub: '溶岩の川と黒曜石の尖塔がそびえる灼熱の地',
+      weather: '火の粉舞う灼熱', bound: 130, portalCol: 0xff5220,
+      spawn: { x: 0, y: 0, z: 52, yaw: 0 }
+    },
+    abyss: {
+      id: 'abyss', name: '星天の無限闘技場', sub: '星空とオーロラの下で挑むウェーブ制コロシアム',
+      weather: '星天・オーロラ', bound: 72, portalCol: 0xb866ff,
+      spawn: { x: 0, y: 0, z: 36, yaw: 0 }
+    }
+  };
+})(SKY);
+
+/* ==== 81_isekai_expansion_stages.js ====
+ * 大型拡張ステージ：
+ *  1) 蒼穹の古代遺跡（ruins）: 夕紫の空・古代神殿柱廊・浮遊クリスタル・星紋祭壇・守護巨兵ボス
+ *  2) 紅蓮の火山渓谷（volcano）: 溶岩湖・黒曜石尖塔・火の粉パーティクル・石橋・焔竜ボス
+ *  3) 星天の無限闘技場（abyss）: 星空＆オーロラ・円形コロシアム・蒼炎篝火・ウェーブ制ボスラッシュ＆魔王
+ *  + 町の広場に3色の異界転移門ハブを設置
+ */
+(function (S) {
+  const { D, IK, K, W, rand, snd, ui } = S._ikm;
+  if (!D || !IK || !W) return;
+
+  const EX = IK.ex = IK.ex || { built: false, stages: {}, anims: [], portals: [], wave: { active: false, num: 0, best: 0, waitT: 0 } };
+
+  // 簡易看板スプライト作成（ポータルや祭壇の上に浮かべる）
+  function makeSign(text, bgCol, borderCol) {
+    if (typeof document === 'undefined') return null;
+    const cv = document.createElement('canvas');
+    cv.width = 384; cv.height = 96;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = bgCol || 'rgba(12,14,22,0.84)';
+    ctx.fillRect(4, 4, 376, 88);
+    ctx.strokeStyle = borderCol || '#7cc8ff';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 376, 88);
+    ctx.fillStyle = '#fff8e8';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 192, 48);
+    const tex = new THREE.CanvasTexture(cv);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.scale.set(4.6, 1.15, 1);
+    return sp;
+  }
+
+  // 光る異界転移門メッシュ作成
+  function makePortalGate(parent, x, y, z, col, label, ry) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    if (ry) g.rotation.y = ry;
+
+    const stoneMat = new THREE.MeshLambertMaterial({ color: 0x3b3f4a, flatShading: true });
+    const glowMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshPhongMaterial({ color: col, emissive: col, emissiveIntensity: 0.9, shininess: 120, flatShading: true });
+
+    // 左右の石柱＋上部アーチ＋台座
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.6, 0.35, 8), stoneMat);
+    base.position.y = 0.17; g.add(base);
+    for (const sx of [-1.75, 1.75]) {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.55, 4.4, 0.55), stoneMat);
+      pil.position.set(sx, 2.35, 0); g.add(pil);
+      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), ringMat);
+      cap.position.set(sx, 4.75, 0); g.add(cap);
+    }
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.5, 0.65), stoneMat);
+    topBar.position.set(0, 4.5, 0); g.add(topBar);
+
+    // 回転するエネルギーリング＆渦膜
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.08, 8, 24), ringMat);
+    ring.position.set(0, 2.35, 0); g.add(ring);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.36, 20), glowMat);
+    disc.position.set(0, 2.35, 0); g.add(disc);
+
+    const sign = makeSign(label, 'rgba(12,14,22,0.86)', '#' + col.toString(16).padStart(6, '0'));
+    if (sign) { sign.position.set(0, 5.7, 0); g.add(sign); }
+
+    parent.add(g);
+    EX.anims.push({ kind: 'portal', ring, disc, t0: rand() * 6 });
+    return g;
+  }
+
+  // ---- 地形高さ（ステージ別） ----
+  const origGroundAt = W.groundAt;
+  W.groundAt = function (x, z) {
+    const area = IK.rt && IK.rt.area;
+    if (area === 'ruins') {
+      const r = Math.hypot(x, z);
+      if (r < 26) return 0.2;
+      if (r < 55) return Math.sin(x * 0.06) * 0.6 + Math.cos(z * 0.06) * 0.6;
+      return 0.5 + (r - 55) * 0.04 + Math.sin(x * 0.08) * 1.1;
+    }
+    if (area === 'volcano') {
+      // 中央の黒曜石道路＆ボス闘技場プラットフォームは平ら、外周は険しい火山岩丘
+      const r = Math.hypot(x, z);
+      if (r < 28 || (Math.abs(x) < 10 && z > 0 && z < 60)) return 0.3;
+      return 0.4 + Math.sin(x * 0.07) * 1.8 + Math.cos(z * 0.07) * 1.8 + Math.max(0, r - 60) * 0.14;
+    }
+    if (area === 'abyss') return 0;
+    return origGroundAt(x, z);
+  };
+
+  // ---- 1. 蒼穹の古代遺跡 (ruins) ----
+  function buildRuins() {
+    const g = new THREE.Group(); g.visible = false;
+    const floorMat = new THREE.MeshLambertMaterial({ color: 0x525a6e, flatShading: true });
+    const stoneMat = new THREE.MeshLambertMaterial({ color: 0x808aa0, flatShading: true });
+    const marbleMat = new THREE.MeshLambertMaterial({ color: 0xb8c2d8, flatShading: true });
+    const crysMat = new THREE.MeshPhongMaterial({ color: 0x62dcff, emissive: 0x2090e0, emissiveIntensity: 0.9, shininess: 140, flatShading: true });
+    const runeMat = new THREE.MeshBasicMaterial({ color: 0x70e0ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
+    // 大地（石畳の遺跡台地）
+    const ground = new THREE.Mesh(new THREE.CylinderGeometry(135, 145, 4, 24), floorMat);
+    ground.position.y = -1.9; g.add(ground);
+
+    // 中央の古代星紋祭壇
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(18, 20, 0.5, 16), marbleMat);
+    dais.position.y = 0.25; g.add(dais);
+    const rune = new THREE.Mesh(new THREE.RingGeometry(11, 14.5, 32), runeMat);
+    rune.rotation.x = -Math.PI / 2; rune.position.y = 0.54; g.add(rune);
+    const runeIn = new THREE.Mesh(new THREE.RingGeometry(4.5, 6.2, 24), runeMat);
+    runeIn.rotation.x = -Math.PI / 2; runeIn.position.y = 0.55; g.add(runeIn);
+    EX.anims.push({ kind: 'spin', obj: rune, spd: 0.22 });
+    EX.anims.push({ kind: 'spin', obj: runeIn, spd: -0.35 });
+
+    // 周囲の神殿列柱（16本、一部は崩れた遺跡感）
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const rad = 28;
+      const px = Math.cos(a) * rad, pz = Math.sin(a) * rad;
+      const broken = i % 3 === 1;
+      const h = broken ? 5 + (i % 4) * 1.4 : 13;
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.05, h, 8), stoneMat);
+      pil.position.set(px, h / 2, pz); g.add(pil);
+      if (!broken) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 2.6), marbleMat);
+        cap.position.set(px, h + 0.35, pz); g.add(cap);
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), crysMat);
+        orb.position.set(px, h + 1.8, pz); g.add(orb);
+        EX.anims.push({ kind: 'float', obj: orb, baseY: h + 1.8, amp: 0.55, spd: 2.0, ph: i });
+      }
+    }
+
+    // 空に浮かぶ巨大浮遊クリスタル＆遺跡ブロック群
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.2;
+      const rad = 42 + (i % 3) * 18;
+      const y = 10 + (i % 5) * 4.5;
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(2.2 + (i % 3) * 0.9, 0), crysMat);
+      c.scale.set(0.65, 1.8, 0.65);
+      c.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad);
+      g.add(c);
+      EX.anims.push({ kind: 'float', obj: c, baseY: y, amp: 1.4, spd: 1.1 + (i % 3) * 0.3, ph: i * 0.9 });
+    }
+
+    // 外周の遺跡壁アーチ
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(14, 7 + (i % 3) * 3, 2.5), stoneMat);
+      w.position.set(Math.cos(a) * 86, 3.5, Math.sin(a) * 86);
+      w.rotation.y = -a + Math.PI / 2;
+      g.add(w);
+    }
+
+    // 帰還ポータル（南側）
+    makePortalGate(g, 0, 0, 56, 0x70e890, '駆け出しの町へ戻る', 0);
+
+    IK.scene.add(g);
+    EX.stages.ruins = g;
+  }
+
+  // ---- 2. 紅蓮の火山渓谷 (volcano) ----
+  function buildVolcano() {
+    const g = new THREE.Group(); g.visible = false;
+    const rockMat = new THREE.MeshLambertMaterial({ color: 0x2d2428, flatShading: true });
+    const darkRock = new THREE.MeshLambertMaterial({ color: 0x1d171c, flatShading: true });
+    const lavaMat = new THREE.MeshBasicMaterial({ color: 0xff4c12 });
+    const glowMat = new THREE.MeshPhongMaterial({ color: 0xff7a20, emissive: 0xff3b08, emissiveIntensity: 1.0, flatShading: true });
+
+    // 溶岩の海（下層）
+    const lava = new THREE.Mesh(new THREE.CircleGeometry(155, 28), lavaMat);
+    lava.rotation.x = -Math.PI / 2; lava.position.y = -0.35; g.add(lava);
+    EX.anims.push({ kind: 'lava', mat: lavaMat });
+
+    // 中央の黒曜石ボス闘技場プラットフォーム
+    const arena = new THREE.Mesh(new THREE.CylinderGeometry(30, 34, 1.4, 14), rockMat);
+    arena.position.y = -0.35; g.add(arena);
+
+    // 入口から闘技場へ渡る溶岩上の石橋
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 68), rockMat);
+    bridge.position.set(0, -0.3, 34); g.add(bridge);
+    for (let z = 22; z <= 58; z += 9) {
+      for (const sx of [-7.5, 7.5]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 1.1), darkRock);
+        post.position.set(sx, 1.6, z); g.add(post);
+        const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), glowMat);
+        flame.position.set(sx, 3.7, z); g.add(flame);
+        EX.anims.push({ kind: 'float', obj: flame, baseY: 3.7, amp: 0.25, spd: 4.5, ph: z });
+      }
+    }
+
+    // 周囲の黒曜石スパイク＆火山峰
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const rad = 46 + (i % 4) * 16;
+      const h = 16 + (i % 5) * 9;
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(6 + (i % 3) * 3, h, 6), i % 2 ? rockMat : darkRock);
+      spire.position.set(Math.cos(a) * rad, h / 2 - 1, Math.sin(a) * rad);
+      spire.rotation.z = ((i % 3) - 1) * 0.14;
+      g.add(spire);
+    }
+
+    // 舞い上がる火の粉パーティクル（軽量Points）
+    const pCount = 260;
+    const pos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pos[i * 3] = (rand() - 0.5) * 140;
+      pos[i * 3 + 1] = rand() * 34;
+      pos[i * 3 + 2] = (rand() - 0.5) * 140;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const embers = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xff8a30, size: 0.55, transparent: true, opacity: 0.85 }));
+    g.add(embers);
+    EX.anims.push({ kind: 'embers', pts: embers });
+
+    // 帰還ポータル（石橋の南端）
+    makePortalGate(g, 0, 0.3, 62, 0x70e890, '駆け出しの町へ戻る', 0);
+
+    IK.scene.add(g);
+    EX.stages.volcano = g;
+  }
+
+  // ---- 3. 星天の無限闘技場 (abyss) ----
+  function buildAbyss() {
+    const g = new THREE.Group(); g.visible = false;
+    const floorMat = new THREE.MeshPhongMaterial({ color: 0x16142a, specular: 0x6048a8, shininess: 60, flatShading: true });
+    const pillarMat = new THREE.MeshLambertMaterial({ color: 0x2a2448, flatShading: true });
+    const neonMat = new THREE.MeshPhongMaterial({ color: 0xc070ff, emissive: 0x8030ff, emissiveIntensity: 1.0, flatShading: true });
+    const cyanMat = new THREE.MeshBasicMaterial({ color: 0x62e8ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+
+    // 円形コロシアム床
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(72, 74, 2, 32), floorMat);
+    floor.position.y = -1.0; g.add(floor);
+
+    // 床の巨大星辰魔法陣（二重リング）
+    const r1 = new THREE.Mesh(new THREE.RingGeometry(24, 25.4, 48), cyanMat);
+    r1.rotation.x = -Math.PI / 2; r1.position.y = 0.05; g.add(r1);
+    const r2 = new THREE.Mesh(new THREE.RingGeometry(48, 49.6, 48), new THREE.MeshBasicMaterial({ color: 0xc070ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+    r2.rotation.x = -Math.PI / 2; r2.position.y = 0.05; g.add(r2);
+    EX.anims.push({ kind: 'spin', obj: r1, spd: 0.18 });
+    EX.anims.push({ kind: 'spin', obj: r2, spd: -0.12 });
+
+    // 外周12本の星天柱＋蒼炎の篝火
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const rad = 64;
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, 18, 8), pillarMat);
+      pil.position.set(Math.cos(a) * rad, 9, Math.sin(a) * rad); g.add(pil);
+      const fire = new THREE.Mesh(new THREE.OctahedronGeometry(1.3, 0), neonMat);
+      fire.position.set(Math.cos(a) * rad, 19.6, Math.sin(a) * rad); g.add(fire);
+      EX.anims.push({ kind: 'float', obj: fire, baseY: 19.6, amp: 0.7, spd: 2.5, ph: i });
+    }
+
+    // 星空＆オーロラリング（頭上高く）
+    const sCount = 500;
+    const sPos = new Float32Array(sCount * 3);
+    for (let i = 0; i < sCount; i++) {
+      const th = rand() * Math.PI * 2, ph = rand() * Math.PI * 0.45;
+      const R = 180 + rand() * 60;
+      sPos[i * 3] = Math.cos(th) * Math.cos(ph) * R;
+      sPos[i * 3 + 1] = 18 + Math.sin(ph) * R;
+      sPos[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * R;
+    }
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    g.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xe8f0ff, size: 1.3 })));
+
+    const aurora = new THREE.Mesh(
+      new THREE.TorusGeometry(110, 5.5, 6, 48),
+      new THREE.MeshBasicMaterial({ color: 0x56f0d0, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+    );
+    aurora.position.y = 65; aurora.rotation.x = Math.PI / 2 + 0.16; g.add(aurora);
+    EX.anims.push({ kind: 'spin', obj: aurora, spd: 0.08 });
+
+    // 中央のウェーブ開始祭壇
+    const altar = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.4, 1.3, 8), pillarMat);
+    altar.position.set(0, 0.65, 0); g.add(altar);
+    const altarCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), neonMat);
+    altarCrystal.position.set(0, 2.8, 0); g.add(altarCrystal);
+    EX.anims.push({ kind: 'float', obj: altarCrystal, baseY: 2.8, amp: 0.4, spd: 2.8, ph: 0 });
+    const aSign = makeSign('［E］ウェーブ挑戦を開始', 'rgba(18,12,32,0.88)', '#d088ff');
+    if (aSign) { aSign.position.set(0, 4.7, 0); g.add(aSign); }
+
+    // 帰還ポータル（南側）
+    makePortalGate(g, 0, 0, 52, 0x70e890, '駆け出しの町へ戻る', 0);
+
+    IK.scene.add(g);
+    EX.stages.abyss = g;
+  }
+
+  // ---- 駆け出しの町の広場に3色の異界転移門ハブを設置 ----
+  function buildTownPortals() {
+    if (!IK.town) return;
+    makePortalGate(IK.town, -15, 0, -14, 0x48b8ff, '蒼穹の古代遺跡', 0.25);
+    makePortalGate(IK.town, 0, 0, -18, 0xff5220, '紅蓮の火山渓谷', 0);
+    makePortalGate(IK.town, 15, 0, -14, 0xb866ff, '星天の無限闘技場', -0.25);
+  }
+
+  EX.ensureBuilt = function () {
+    if (EX.built || !IK.scene) return;
+    EX.built = true;
+    if (W.cols) { W.cols.ruins = W.cols.ruins || []; W.cols.volcano = W.cols.volcano || []; W.cols.abyss = W.cols.abyss || []; }
+    buildTownPortals();
+    buildRuins();
+    buildVolcano();
+    buildAbyss();
+  };
+
+  // ---- ステージ入場時の敵配置 ----
+  EX.populateStage = function (area) {
+    if (area === 'ruins') {
+      IK.spawnEnemy('golem', -20, 10, 'ruins');
+      IK.spawnEnemy('golem', 20, 10, 'ruins');
+      IK.spawnEnemy('wisp', -14, -8, 'ruins');
+      IK.spawnEnemy('wisp', 14, -8, 'ruins');
+      IK.spawnEnemy('wisp', 0, 16, 'ruins');
+      IK.spawnEnemy('boss_guardian', 0, -16, 'ruins_boss');
+    } else if (area === 'volcano') {
+      IK.spawnEnemy('magma_slime', -12, 18, 'volcano');
+      IK.spawnEnemy('magma_slime', 12, 18, 'volcano');
+      IK.spawnEnemy('flame_knight', -15, -4, 'volcano');
+      IK.spawnEnemy('flame_knight', 15, -4, 'volcano');
+      IK.spawnEnemy('boss_dragon', 0, -18, 'volcano_boss');
+    } else if (area === 'abyss') {
+      EX.wave.active = false;
+      EX.wave.num = 0;
+      EX.wave.waitT = 0;
+    }
+  };
+
+  // ---- 闘技場ウェーブシステム ----
+  const WAVES = [
+    { name: 'Wave 1: 魔物襲来', list: [['goblin', 3], ['cabbage', 3], ['wisp', 2]] },
+    { name: 'Wave 2: 古代と炎の混成軍', list: [['golem', 2], ['magma_slime', 2], ['skeleton', 3]] },
+    { name: 'Wave 3: 精鋭騎士団', list: [['flame_knight', 3], ['lynx', 2], ['wisp', 3]] },
+    { name: 'Wave 4: 遺跡＆火山ボス同時降臨！', list: [['boss_guardian', 1], ['boss_dragon', 1]] },
+    { name: 'FINAL WAVE 5: 星界の魔王 降臨！', list: [['boss_demon', 1], ['wisp', 3]] }
+  ];
+
+  EX.startArenaWave = function (nextNum) {
+    const wv = EX.wave;
+    const num = nextNum || 1;
+    wv.active = true;
+    wv.num = num;
+    wv.waitT = 0;
+    const def = WAVES[Math.min(num - 1, WAVES.length - 1)];
+    const extra = num > WAVES.length ? num - WAVES.length : 0;
+    ui('banner', def.name + (extra ? ' +' + extra : ''), 'すべての敵を倒せ！', true, '星天の無限闘技場');
+    snd('upgrade');
+    let idx = 0;
+    for (const [type, cnt] of def.list) {
+      const total = cnt + (extra && !D.ENEMIES[type].boss ? extra : 0);
+      for (let i = 0; i < total; i++) {
+        const a = (idx++ / 9) * Math.PI * 2 + rand() * 0.4;
+        const r = D.ENEMIES[type].boss ? 22 : 16 + rand() * 14;
+        const en = IK.spawnEnemy(type, Math.cos(a) * r, Math.sin(a) * r, 'abyss_wave');
+        en.state = 'chase'; en.alert = 99;
+      }
+    }
+  };
+
+  EX.updateStageTick = function (dt) {
+    const rt = IK.rt;
+    if (!rt) return;
+    const t = rt.t || 0;
+    // ステージ内アニメーション
+    for (const a of EX.anims) {
+      if (a.kind === 'portal') {
+        a.ring.rotation.z = t * 1.4 + a.t0;
+        a.disc.material.opacity = 0.55 + Math.sin(t * 3 + a.t0) * 0.2;
+      } else if (a.kind === 'spin') {
+        a.obj.rotation.z = t * a.spd;
+      } else if (a.kind === 'float') {
+        a.obj.position.y = a.baseY + Math.sin(t * a.spd + a.ph) * a.amp;
+        a.obj.rotation.y = t * 0.8 + a.ph;
+      } else if (a.kind === 'lava') {
+        const k = 0.5 + 0.5 * Math.sin(t * 2.2);
+        a.mat.color.setRGB(1.0, 0.24 + k * 0.16, 0.04 + k * 0.05);
+      } else if (a.kind === 'embers' && rt.area === 'volcano') {
+        const attr = a.pts.geometry.attributes.position;
+        for (let i = 0; i < attr.count; i++) {
+          let y = attr.getY(i) + dt * (2.5 + (i % 4) * 0.7);
+          if (y > 34) y = 0.5;
+          attr.setY(i, y);
+        }
+        attr.needsUpdate = true;
+      }
+    }
+    // 闘技場ウェーブ進行チェック
+    if (rt.area === 'abyss' && EX.wave.active) {
+      const alive = rt.enemies.filter(e => !e.dead).length;
+      if (alive === 0) {
+        if (EX.wave.waitT <= 0) {
+          const ik = K();
+          const rewardG = 250 * EX.wave.num;
+          const rewardExp = 150 * EX.wave.num;
+          ik.gold += rewardG;
+          IK.gainExp(rewardExp);
+          ik.hp = IK.maxHp(ik);
+          ik.mp = IK.maxMp(ik);
+          EX.wave.best = Math.max(EX.wave.best, EX.wave.num);
+          ui('msg', 'Wave ' + EX.wave.num + ' クリア！ 報酬 ' + rewardG + 'G・HP/MP全回復！（次のウェーブまで3秒）', 'good');
+          snd('upgrade');
+          EX.wave.waitT = 3.2;
+        } else {
+          EX.wave.waitT -= dt;
+          if (EX.wave.waitT <= 0) EX.startArenaWave(EX.wave.num + 1);
+        }
+      }
+    }
+  };
+
+  // ---- ステージ移動トランジション ----
+  EX.goStage = function (targetArea) {
+    if (IK.transit) return;
+    const stInfo = D.EX_STAGES[targetArea];
+    const title = stInfo ? stInfo.name : D.TOWN_NAME;
+    const sub = stInfo ? stInfo.sub : '駆け出しの町へ帰還する';
+    IK.transit = true;
+    IK.whiteFade('<div class="fbig">' + title + '</div><div class="fsub">' + sub + '</div>', 900, () => {
+      IK.transit = false;
+      IK.setArea(targetArea);
+      ui('banner', title, sub, true, stInfo ? '新領域' : '帰還');
+      if (targetArea === 'abyss') ui('tip', '中央の紫の祭壇を［E］で調べるとウェーブ挑戦（全5Wave＋無限）が始まります！');
+      IK.save();
+    });
+  };
+
+  // ---- IK.spawnPoint / IK.setArea フック ----
+  const origSpawnPoint = IK.spawnPoint;
+  IK.spawnPoint = function (area, misplace) {
+    if (D.EX_STAGES[area]) return Object.assign({}, D.EX_STAGES[area].spawn);
+    return origSpawnPoint(area, misplace);
+  };
+
+  const origSetArea = IK.setArea;
+  IK.setArea = function (area, pos) {
+    origSetArea(area, pos);
+    EX.ensureBuilt();
+    for (const k in EX.stages) EX.stages[k].visible = (area === k);
+    if (D.EX_STAGES[area]) {
+      EX.populateStage(area);
+    }
+  };
+
+  // ---- 環境光・空色フック ----
+  const origUpdateEnv = IK.updateEnv;
+  IK.updateEnv = function () {
+    const rt = IK.rt, sc = IK.scene;
+    if (!sc || !rt) return origUpdateEnv();
+    if (rt.area === 'ruins') {
+      sc.background.setRGB(0.18, 0.16, 0.34);
+      sc.fog.color.setRGB(0.24, 0.20, 0.42);
+      sc.fog.near = 45; sc.fog.far = 230;
+      IK.hemi.intensity = 0.72; IK.sun.intensity = 0.85;
+      IK.sun.position.set(-70, 90, 50);
+      return;
+    }
+    if (rt.area === 'volcano') {
+      sc.background.setRGB(0.24, 0.06, 0.04);
+      sc.fog.color.setRGB(0.32, 0.09, 0.05);
+      sc.fog.near = 35; sc.fog.far = 210;
+      IK.hemi.intensity = 0.65; IK.sun.intensity = 0.95;
+      IK.sun.position.set(40, 80, -30);
+      return;
+    }
+    if (rt.area === 'abyss') {
+      sc.background.setRGB(0.03, 0.03, 0.09);
+      sc.fog.color.setRGB(0.06, 0.04, 0.16);
+      sc.fog.near = 50; sc.fog.far = 260;
+      IK.hemi.intensity = 0.68; IK.sun.intensity = 0.75;
+      IK.sun.position.set(20, 100, 30);
+      return;
+    }
+    return origUpdateEnv();
+  };
+
+  // ---- ポータル＆闘技場祭壇の［E］インタラクト ----
+  EX.checkInteract = function () {
+    const rt = IK.rt, p = IK.p;
+    if (!rt || !p) return null;
+    const spots = [];
+    if (rt.area === 'town') {
+      spots.push({ x: -15, z: -14, label: '蒼穹の古代遺跡へ転移', act: () => EX.goStage('ruins') });
+      spots.push({ x: 0, z: -18, label: '紅蓮の火山渓谷へ転移', act: () => EX.goStage('volcano') });
+      spots.push({ x: 15, z: -14, label: '星天の無限闘技場へ転移', act: () => EX.goStage('abyss') });
+    } else if (rt.area === 'ruins') {
+      spots.push({ x: 0, z: 56, label: '駆け出しの町へ戻る', act: () => EX.goStage('town') });
+    } else if (rt.area === 'volcano') {
+      spots.push({ x: 0, z: 62, label: '駆け出しの町へ戻る', act: () => EX.goStage('town') });
+    } else if (rt.area === 'abyss') {
+      spots.push({ x: 0, z: 52, label: '駆け出しの町へ戻る', act: () => EX.goStage('town') });
+      if (!EX.wave.active) {
+        spots.push({ x: 0, z: 0, label: '星天の闘技場ウェーブ挑戦を開始する', act: () => EX.startArenaWave(1) });
+      }
+    }
+    let best = null, bd = 5.2;
+    for (const s of spots) {
+      const d = Math.hypot(s.x - p.x, s.z - p.z);
+      if (d < bd) { bd = d; best = s; }
+    }
+    return best;
+  };
+})(SKY);
+
+/* ==== 82_isekai_expansion_combat.js ====
+ * 大型拡張コンバット＆演出＆新敵/ボス3Dモデル：
+ *  - 3D斬撃アークエフェクト（武器種・属性ごとの光の軌跡）
+ *  - 3段近接コンボ（右薙ぎ→左返し→回転フィニッシュ1.45倍範囲）＋コンボカウンタ
+ *  - 右クリック：ガード＆ジャストパリィ（弾き返し＋敵スタン＋スタミナ回復）
+ *  - ［C］キー：高速回避ステップ（無敵時間＋ダッシュブースト）
+ *  - 3D投影フローティングダメージ数値（通常・会心・魔法・炎上・回復・パリィ）
+ *  - 専用ボスHPバー（画面上部）＋新敵・ボス7種のカスタム3Dモデル＋ボス特殊攻撃
+ *  - 新奥義4種の3Dエフェクト（メテオストライク／裁きの雷嵐／月牙天衝／閃光ステップ）
+ */
+(function (S) {
+  const { D, IK, K, W, damageEnemy, eye, rand, snd, ui, vdir } = S._ikm;
+  if (!D || !IK) return;
+
+  const EX = IK.ex = IK.ex || {};
+  const fxList = EX.vfx = [];
+  const dmgPopups = [];
+  const combo = EX.combo = { count: 0, timer: 0, step: 0 };
+  const guard = EX.guard = { active: false, downAt: -9 };
+  const dodge = EX.dodge = { cd: 0, invuln: 0, vx: 0, vz: 0, t: 0 };
+  const projV = typeof THREE !== 'undefined' ? new THREE.Vector3() : null;
+
+  // ---- 右クリックガード入力リスナー ----
+  if (typeof window !== 'undefined') {
+    window.addEventListener('mousedown', e => {
+      if (e.button === 2 && S.main && S.main.mode === 'isekai' && !S.uiBlocking) {
+        guard.active = true;
+        guard.downAt = IK.rt ? IK.rt.t : 0;
+      }
+    });
+    window.addEventListener('mouseup', e => {
+      if (e.button === 2) guard.active = false;
+    });
+    window.addEventListener('blur', () => { guard.active = false; });
+  }
+
+  // ---- フローティングダメージ数値（3Dワールド座標→画面投影） ----
+  EX.spawnDmgNum = function (wx, wy, wz, text, kind) {
+    if (typeof document === 'undefined') return;
+    const layer = document.getElementById('exDmgLayer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'ex-dmg ' + (kind || '');
+    el.textContent = text;
+    layer.appendChild(el);
+    dmgPopups.push({
+      el, x: wx + (rand() - 0.5) * 0.6, y: wy + 0.3, z: wz + (rand() - 0.5) * 0.6,
+      vy: 1.8 + rand() * 0.6, life: 0.95, max: 0.95
+    });
+  };
+
+  function updateDmgPopups(dt) {
+    if (!IK.camera || !projV) return;
+    const w = window.innerWidth || 1280, h = window.innerHeight || 720;
+    for (let i = dmgPopups.length - 1; i >= 0; i--) {
+      const p = dmgPopups[i];
+      p.life -= dt;
+      p.y += p.vy * dt;
+      p.vy *= 0.94;
+      if (p.life <= 0) {
+        if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+        dmgPopups.splice(i, 1);
+        continue;
+      }
+      projV.set(p.x, p.y, p.z).project(IK.camera);
+      if (projV.z > 1) { p.el.style.display = 'none'; continue; }
+      p.el.style.display = '';
+      const sx = (projV.x * 0.5 + 0.5) * w;
+      const sy = (-projV.y * 0.5 + 0.5) * h;
+      p.el.style.transform = 'translate(-50%,-50%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+      p.el.style.opacity = String(Math.min(1, p.life / (p.max * 0.45)));
+    }
+  }
+
+  // ---- 3D斬撃アークエフェクト ----
+  EX.spawnSlashArc = function (wid, comboStep) {
+    if (!IK.scene || !IK.camera) return;
+    const w = D.WEAPONS[wid] || {};
+    const col = w.slashCol || (wid === 'mithril' ? 0x6ce8ff : wid === 'greatsword' ? 0xffe098 : 0xe8f0ff);
+    const radius = w.range ? Math.min(2.6, w.range * 0.58) : 1.5;
+    const thick = wid === 'greatsword' || wid === 'scythe' || comboStep === 3 ? 0.36 : 0.22;
+    const arcLen = comboStep === 3 ? Math.PI * 1.45 : Math.PI * 0.85;
+    const geo = new THREE.RingGeometry(radius - thick, radius, 20, 1, -arcLen / 2, arcLen);
+    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const e = eye(), d = vdir();
+    mesh.position.set(e.x + d.x * 1.35, e.y + d.y * 1.15 - 0.15, e.z + d.z * 1.35);
+    mesh.rotation.order = 'YXZ';
+    mesh.rotation.y = IK.p.yaw;
+    mesh.rotation.x = Math.PI / 2 + IK.p.pitch * 0.65;
+    if (comboStep === 1) mesh.rotation.z = -0.35;
+    else if (comboStep === 2) mesh.rotation.z = 0.45;
+    else mesh.rotation.z = 0;
+
+    IK.scene.add(mesh);
+    fxList.push({
+      mesh, mat, geo, life: 0.22, max: 0.22, kind: 'slash',
+      spin: comboStep === 2 ? -9.5 : comboStep === 3 ? 13 : 9.5
+    });
+  };
+
+  // ---- 3D新奥義・特殊エフェクト（メテオ／雷嵐／月牙天衝／閃光ステップ） ----
+  EX.castExtraSkill = function (sk) {
+    const ik = K(), rt = IK.rt, p = IK.p;
+    const e = eye(), d = vdir();
+    const mMul = (1 + IK.stat(ik, 'mag') * 0.04) * (IK.weapon().magic || 1);
+    const pMul = (1 + IK.stat(ik, 'str') * 0.045);
+
+    if (sk.kind === 'ex_meteor') {
+      // メテオストライク：視線先12m付近に空から5発の巨大隕石が降り注ぐ！
+      const tx = p.x + d.x * 14, tz = p.z + d.z * 14;
+      snd('flare');
+      ui('msg', '奥義【メテオストライク】発動！', 'good');
+      for (let i = 0; i < 5; i++) {
+        const ox = tx + (rand() - 0.5) * 10, oz = tz + (rand() - 0.5) * 10;
+        const geo = new THREE.DodecahedronGeometry(1.4 + rand() * 0.6, 0);
+        const mat = new THREE.MeshPhongMaterial({ color: 0xff5a18, emissive: 0xff3200, emissiveIntensity: 1.2, flatShading: true });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(ox + 8, 28 + i * 5.5, oz - 6);
+        IK.scene.add(mesh);
+        fxList.push({
+          mesh, mat, geo, kind: 'meteor', life: 2.5, max: 2.5,
+          vx: -10, vy: -34, vz: 7.5,
+          dmg: sk.power * mMul, radius: sk.radius || 10
+        });
+      }
+      return true;
+    }
+
+    if (sk.kind === 'ex_thunder') {
+      // 裁きの雷嵐：周囲18m以内の敵すべてに天から極太雷柱を落とす！
+      snd('zap');
+      ui('msg', '奥義【裁きの雷嵐】発動！', 'good');
+      const hits = rt.enemies.filter(en => !en.dead && Math.hypot(en.x - p.x, en.z - p.z) < (sk.radius || 18));
+      const targets = hits.length ? hits : [{ x: p.x + d.x * 10, y: W.groundAt(p.x + d.x * 10, p.z + d.z * 10), z: p.z + d.z * 10, dummy: true }];
+      for (const en of targets) {
+        const geo = new THREE.CylinderGeometry(0.45, 0.75, 36, 8);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x8ef0ff, transparent: true, opacity: 0.95 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(en.x, en.y + 18, en.z);
+        IK.scene.add(mesh);
+        fxList.push({ mesh, mat, geo, kind: 'pillar', life: 0.48, max: 0.48 });
+        if (!en.dummy) {
+          const dmg = sk.power * mMul;
+          damageEnemy(en, dmg, { stun: 1.6 });
+          EX.spawnDmgNum(en.x, en.y + en.def.height + 0.4, en.z, Math.round(dmg) + '⚡', 'magic');
+        }
+      }
+      rt.shake = Math.max(rt.shake || 0, 0.55);
+      return true;
+    }
+
+    if (sk.kind === 'ex_wave') {
+      // 月牙天衝：巨大な光の三日月斬撃波を前方へ飛ばし貫通！
+      snd('swing');
+      const col = IK.weapon().slashCol || 0xffe478;
+      const geo = new THREE.RingGeometry(1.1, 2.2, 22, 1, -Math.PI * 0.45, Math.PI * 0.9);
+      const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(e.x + d.x * 1.8, e.y + d.y * 1.2 - 0.1, e.z + d.z * 1.8);
+      mesh.rotation.order = 'YXZ';
+      mesh.rotation.y = p.yaw;
+      mesh.rotation.x = Math.PI / 2 + p.pitch * 0.7;
+      IK.scene.add(mesh);
+      fxList.push({
+        mesh, mat, geo, kind: 'wave', life: 0.95, max: 0.95,
+        vx: d.x * 32, vy: d.y * 22, vz: d.z * 32,
+        dmg: sk.power * pMul, hitIds: {}
+      });
+      return true;
+    }
+
+    if (sk.kind === 'ex_blink') {
+      // 閃光ステップ：視線方向へ瞬間移動＋通過上の敵を斬り抜ける！
+      snd('swing');
+      const sx = p.x, sz = p.z;
+      const dist = 13;
+      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+      const nx = S.clamp(p.x + fx * dist, -120, 120);
+      const nz = S.clamp(p.z + fz * dist, -120, 120);
+      p.x = nx; p.z = nz; p.y = W.groundAt(nx, nz);
+      dodge.invuln = Math.max(dodge.invuln, 0.45);
+      EX.spawnSlashArc(K().weapon, 3);
+      for (const en of rt.enemies) {
+        if (en.dead) continue;
+        // 線分 (sx,sz)-(nx,nz) との距離チェック
+        const vx = nx - sx, vz = nz - sz, l2 = vx * vx + vz * vz || 1;
+        const t = S.clamp(((en.x - sx) * vx + (en.z - sz) * vz) / l2, 0, 1);
+        const cx = sx + vx * t, cz = sz + vz * t;
+        if (Math.hypot(en.x - cx, en.z - cz) < 3.2 + en.def.radius) {
+          const dmg = sk.power * pMul;
+          damageEnemy(en, dmg, { kx: fx, kz: fz, stun: 0.6 });
+          EX.spawnDmgNum(en.x, en.y + en.def.height + 0.5, en.z, Math.round(dmg) + '!', 'crit');
+        }
+      }
+      return true;
+    }
+
+    return false;
+  };
+
+  // ---- VFX＆回避＆コンボ＆ボス特殊攻撃＆HUDの毎フレーム更新 ----
+  EX.updateCombatTick = function (dt) {
+    const rt = IK.rt, p = IK.p, I = S.input;
+    if (!rt || !p) return;
+
+    // コンボタイマー減衰
+    if (combo.timer > 0) {
+      combo.timer -= dt;
+      if (combo.timer <= 0) { combo.count = 0; combo.step = 0; }
+    }
+    if (dodge.cd > 0) dodge.cd -= dt;
+    if (dodge.invuln > 0) dodge.invuln -= dt;
+
+    // ［C］キーで高速回避ステップ
+    if (I.pressed && I.pressed.KeyC && dodge.cd <= 0 && !rt.collapseT && !S.uiBlocking) {
+      delete I.pressed.KeyC;
+      if (p.stamina >= 15) {
+        p.stamina -= 15; rt.staminaDelay = 0.5;
+        let mx = 0, mz = 0;
+        if (I.keys.KeyW) mz -= 1; if (I.keys.KeyS) mz += 1;
+        if (I.keys.KeyA) mx -= 1; if (I.keys.KeyD) mx += 1;
+        if (!mx && !mz) mz = -1;
+        const ln = Math.hypot(mx, mz) || 1; mx /= ln; mz /= ln;
+        const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw);
+        dodge.vx = (mx * cy + mz * sy) * 24;
+        dodge.vz = (-mx * sy + mz * cy) * 24;
+        dodge.t = 0.22; dodge.invuln = 0.38; dodge.cd = 0.75;
+        snd('swing', { vol: 0.6 });
+      }
+    }
+    if (dodge.t > 0) {
+      dodge.t -= dt;
+      p.x += dodge.vx * dt;
+      p.z += dodge.vz * dt;
+      const b = (D.EX_STAGES[rt.area] && D.EX_STAGES[rt.area].bound) || W.BOUND || 130;
+      p.x = S.clamp(p.x, -b, b); p.z = S.clamp(p.z, -b, b);
+    }
+
+    // 3D VFX 更新（斬撃アーク・メテオ・雷柱・斬撃波・爆発リング）
+    for (let i = fxList.length - 1; i >= 0; i--) {
+      const f = fxList[i];
+      f.life -= dt;
+      if (f.kind === 'slash') {
+        f.mesh.rotation.z += f.spin * dt;
+        f.mesh.scale.setScalar(1 + (1 - f.life / f.max) * 0.45);
+        f.mat.opacity = Math.max(0, (f.life / f.max) * 0.92);
+      } else if (f.kind === 'pillar') {
+        const k = f.life / f.max;
+        f.mesh.scale.set(k * 1.4, 1, k * 1.4);
+        f.mat.opacity = k;
+      } else if (f.kind === 'ring') {
+        const u = 1 - f.life / f.max;
+        f.mesh.scale.setScalar(1 + u * (f.expand || 8));
+        f.mat.opacity = Math.max(0, 1 - u);
+      } else if (f.kind === 'wave') {
+        f.mesh.position.x += f.vx * dt;
+        f.mesh.position.y += f.vy * dt;
+        f.mesh.position.z += f.vz * dt;
+        f.mat.opacity = Math.min(1, f.life / 0.25);
+        for (const en of rt.enemies) {
+          if (en.dead || f.hitIds[en.id]) continue;
+          if (Math.hypot(en.x - f.mesh.position.x, en.z - f.mesh.position.z) < 2.6 + en.def.radius) {
+            f.hitIds[en.id] = 1;
+            damageEnemy(en, f.dmg, { kx: f.vx * 0.15, kz: f.vz * 0.15 });
+            EX.spawnDmgNum(en.x, en.y + en.def.height + 0.4, en.z, Math.round(f.dmg), 'magic');
+          }
+        }
+      } else if (f.kind === 'meteor') {
+        f.mesh.position.x += f.vx * dt;
+        f.mesh.position.y += f.vy * dt;
+        f.mesh.position.z += f.vz * dt;
+        f.mesh.rotation.x += dt * 4; f.mesh.rotation.y += dt * 3;
+        const gy = W.groundAt(f.mesh.position.x, f.mesh.position.z);
+        if (f.mesh.position.y <= gy + 0.8) {
+          f.life = 0;
+          snd('die', { vol: 0.9 });
+          rt.shake = Math.max(rt.shake || 0, 0.7);
+          // 着弾衝撃波リング
+          const rGeo = new THREE.RingGeometry(0.8, 2.2, 24);
+          const rMat = new THREE.MeshBasicMaterial({ color: 0xff6a18, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+          const rMesh = new THREE.Mesh(rGeo, rMat);
+          rMesh.rotation.x = -Math.PI / 2;
+          rMesh.position.set(f.mesh.position.x, gy + 0.2, f.mesh.position.z);
+          IK.scene.add(rMesh);
+          fxList.push({ mesh: rMesh, mat: rMat, geo: rGeo, kind: 'ring', life: 0.55, max: 0.55, expand: f.radius * 0.7 });
+          for (const en of rt.enemies) {
+            if (en.dead) continue;
+            if (Math.hypot(en.x - f.mesh.position.x, en.z - f.mesh.position.z) < f.radius + en.def.radius) {
+              damageEnemy(en, f.dmg, { stun: 0.8 });
+              EX.spawnDmgNum(en.x, en.y + en.def.height + 0.5, en.z, Math.round(f.dmg) + '🔥', 'fire');
+            }
+          }
+        }
+      }
+      if (f.life <= 0) {
+        if (f.mesh.parent) f.mesh.parent.remove(f.mesh);
+        if (f.geo) f.geo.dispose();
+        if (f.mat) f.mat.dispose();
+        fxList.splice(i, 1);
+      }
+    }
+
+    // ボス特殊攻撃（衝撃波リング）
+    for (const en of rt.enemies) {
+      if (en.dead || !en.def.boss) continue;
+      if (en.model && en.type === 'boss_dragon') {
+        // 焔竜の翼アニメーション
+        const wl = en.model.getObjectByName('WingL'), wr = en.model.getObjectByName('WingR');
+        if (wl && wr) {
+          const fl = Math.sin(rt.t * 5.2) * 0.45;
+          wl.rotation.z = 0.25 + fl; wr.rotation.z = -0.25 - fl;
+        }
+      }
+      if (en.model && en.type === 'boss_guardian') {
+        const ring = en.model.getObjectByName('GuardRing');
+        if (ring) ring.rotation.y += dt * 2.2;
+      }
+      if (en.model && en.type === 'boss_demon') {
+        const halo = en.model.getObjectByName('DemonHalo');
+        if (halo) halo.rotation.z += dt * 1.8;
+      }
+      en.exSpCd = (en.exSpCd == null ? 3.5 : en.exSpCd) - dt;
+      const dist = Math.hypot(en.x - p.x, en.z - p.z);
+      if (en.exSpCd <= 0 && dist < 24 && !(S.dev && S.dev.peaceful)) {
+        en.exSpCd = en.def.specialCd || 4.2;
+        const col = en.type === 'boss_dragon' ? 0xff4810 : en.type === 'boss_demon' ? 0xb84aff : 0x48d0ff;
+        const rGeo = new THREE.RingGeometry(1.0, 2.0, 28);
+        const rMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+        const rMesh = new THREE.Mesh(rGeo, rMat);
+        rMesh.rotation.x = -Math.PI / 2;
+        rMesh.position.set(en.x, en.y + 0.35, en.z);
+        IK.scene.add(rMesh);
+        fxList.push({ mesh: rMesh, mat: rMat, geo: rGeo, kind: 'ring', life: 0.65, max: 0.65, expand: 7.5 });
+        snd('flare', { vol: 0.7 });
+        if (dist < 11 && p.y < en.y + 1.5 && IK.hurtPlayer) {
+          IK.hurtPlayer(en.def.dmg * 0.75, en.def.name + 'の衝撃波');
+        }
+      }
+    }
+
+    updateDmgPopups(dt);
+    updateExpansionHUD();
+  };
+
+  // ---- ボスHPバー・コンボ表示・ガード表示HUD ----
+  function updateExpansionHUD() {
+    if (typeof document === 'undefined') return;
+    const rt = IK.rt;
+    // ボスHPバー
+    const bBar = document.getElementById('exBossBar');
+    if (bBar && rt) {
+      const boss = rt.enemies.find(e => !e.dead && e.def && e.def.boss);
+      if (boss) {
+        bBar.classList.add('on');
+        const tEl = document.getElementById('exBossTitle');
+        const nEl = document.getElementById('exBossName');
+        const fEl = document.getElementById('exBossFill');
+        const hEl = document.getElementById('exBossHp');
+        if (tEl) tEl.textContent = boss.def.title || 'BOSS';
+        if (nEl) nEl.textContent = boss.def.name;
+        if (fEl) fEl.style.width = Math.max(0, Math.min(100, (boss.hp / boss.def.hp) * 100)).toFixed(1) + '%';
+        if (hEl) hEl.textContent = Math.max(0, Math.ceil(boss.hp)) + ' / ' + boss.def.hp;
+      } else {
+        bBar.classList.remove('on');
+      }
+    }
+    // コンボ表示
+    const cEl = document.getElementById('exCombo');
+    if (cEl) {
+      if (combo.count >= 2) {
+        cEl.classList.add('on');
+        cEl.innerHTML = '<b>' + combo.count + '</b><span>HIT COMBO!</span>';
+      } else {
+        cEl.classList.remove('on');
+      }
+    }
+    // ガード表示
+    const gEl = document.getElementById('exGuardBadge');
+    if (gEl) gEl.classList.toggle('on', !!guard.active);
+  }
+
+  // ---- 新敵＆ボス7種のカスタム3Dモデル生成フック ----
+  const origMakeEnemy = IK.makeEnemyModel;
+  IK.makeEnemyModel = function (type) {
+    const g = new THREE.Group();
+    g.userData.legs = [];
+    const M = (c, o) => new THREE.MeshPhongMaterial(Object.assign({ color: c, flatShading: true }, o || {}));
+    const add = (geo, mat, x, y, z, rx, ry, rz, name) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      if (rx || ry || rz) m.rotation.set(rx || 0, ry || 0, rz || 0);
+      if (name) m.name = name;
+      g.add(m); return m;
+    };
+
+    if (type === 'golem') {
+      const st = M(0x6b778a), core = M(0x52dcff, { emissive: 0x20a0ff, emissiveIntensity: 0.9 });
+      add(new THREE.BoxGeometry(1.5, 1.4, 1.0), st, 0, 1.7, 0);
+      add(new THREE.OctahedronGeometry(0.35, 0), core, 0, 1.7, 0.55);
+      add(new THREE.BoxGeometry(0.7, 0.65, 0.7), st, 0, 2.7, 0);
+      for (const sx of [-1.05, 1.05]) add(new THREE.BoxGeometry(0.55, 1.45, 0.55), st, sx, 1.5, 0);
+      for (const sx of [-0.45, 0.45]) add(new THREE.BoxGeometry(0.5, 1.0, 0.55), st, sx, 0.5, 0);
+      return g;
+    }
+    if (type === 'wisp') {
+      const glow = M(0x70e8ff, { emissive: 0x38b8ff, emissiveIntensity: 1.0 });
+      add(new THREE.OctahedronGeometry(0.55, 0), glow, 0, 0, 0);
+      add(new THREE.TorusGeometry(0.85, 0.06, 6, 16), glow, 0, 0, 0, Math.PI / 2, 0, 0);
+      return g;
+    }
+    if (type === 'boss_guardian') {
+      const armor = M(0x4b6488, { shininess: 80 }), gold = M(0xe0b648, { shininess: 110 });
+      const core = M(0x62f0ff, { emissive: 0x20c8ff, emissiveIntensity: 1.2 });
+      add(new THREE.BoxGeometry(2.6, 2.4, 1.7), armor, 0, 2.9, 0);
+      add(new THREE.OctahedronGeometry(0.72, 0), core, 0, 2.9, 0.92);
+      add(new THREE.BoxGeometry(1.2, 1.1, 1.2), gold, 0, 4.7, 0);
+      add(new THREE.TorusGeometry(2.8, 0.14, 8, 24), core, 0, 3.0, 0, Math.PI / 2, 0, 0, 'GuardRing');
+      for (const sx of [-1.95, 1.95]) add(new THREE.BoxGeometry(0.95, 2.6, 0.95), armor, sx, 2.7, 0);
+      for (const sx of [-0.8, 0.8]) add(new THREE.BoxGeometry(0.85, 1.8, 0.9), armor, sx, 0.9, 0);
+      return g;
+    }
+    if (type === 'magma_slime') {
+      const m = M(0xff5218, { emissive: 0xc82400, emissiveIntensity: 0.7 });
+      const body = add(new THREE.DodecahedronGeometry(0.85, 1), m, 0, 0.75, 0);
+      body.scale.set(1.15, 0.85, 1.15);
+      add(new THREE.SphereGeometry(0.14, 6, 6), M(0xfff080, { emissive: 0xffe040, emissiveIntensity: 1.0 }), -0.32, 0.95, 0.72);
+      add(new THREE.SphereGeometry(0.14, 6, 6), M(0xfff080, { emissive: 0xffe040, emissiveIntensity: 1.0 }), 0.32, 0.95, 0.72);
+      return g;
+    }
+    if (type === 'flame_knight') {
+      const dark = M(0x2d1a1c, { shininess: 90 }), fire = M(0xff5a14, { emissive: 0xff3800, emissiveIntensity: 1.0 });
+      add(new THREE.BoxGeometry(1.0, 1.25, 0.65), dark, 0, 1.45, 0);
+      add(new THREE.BoxGeometry(0.6, 0.65, 0.6), dark, 0, 2.4, 0);
+      add(new THREE.BoxGeometry(0.45, 0.12, 0.1), fire, 0, 2.45, 0.32);
+      add(new THREE.BoxGeometry(0.18, 1.9, 0.12), fire, 0.88, 1.65, 0.55, 0.45, 0, 0);
+      for (const sx of [-0.3, 0.3]) add(new THREE.BoxGeometry(0.32, 0.85, 0.35), dark, sx, 0.42, 0);
+      return g;
+    }
+    if (type === 'boss_dragon') {
+      const scale = M(0xb82418, { shininess: 70 }), belly = M(0xe08040), fire = M(0xff9820, { emissive: 0xff4800, emissiveIntensity: 1.2 });
+      // 胴体＋首＋頭部＋燃える顎
+      add(new THREE.BoxGeometry(2.2, 1.7, 4.2), scale, 0, 2.3, 0);
+      add(new THREE.BoxGeometry(1.4, 0.6, 3.6), belly, 0, 1.5, 0);
+      add(new THREE.BoxGeometry(1.1, 1.4, 1.5), scale, 0, 3.3, 2.4, -0.3, 0, 0);
+      add(new THREE.BoxGeometry(1.2, 0.9, 1.7), scale, 0, 3.9, 3.4);
+      add(new THREE.BoxGeometry(0.9, 0.35, 1.2), fire, 0, 3.45, 3.6);
+      // 尻尾
+      add(new THREE.ConeGeometry(0.7, 4.2, 5), scale, 0, 1.8, -3.8, -Math.PI / 2.3, 0, 0);
+      // 左右の巨大な翼（羽ばたく）
+      const wl = new THREE.Group(); wl.name = 'WingL'; wl.position.set(-1.1, 2.9, 0.2);
+      wl.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 2.3), scale)).position.set(-2.2, 0, 0);
+      g.add(wl);
+      const wr = new THREE.Group(); wr.name = 'WingR'; wr.position.set(1.1, 2.9, 0.2);
+      wr.add(new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 2.3), scale)).position.set(2.2, 0, 0);
+      g.add(wr);
+      return g;
+    }
+    if (type === 'boss_demon') {
+      const robe = M(0x1f1238, { shininess: 80 }), neon = M(0xc858ff, { emissive: 0x9020ff, emissiveIntensity: 1.2 }), horn = M(0xf0c850);
+      add(new THREE.ConeGeometry(1.4, 3.4, 8), robe, 0, 1.9, 0);
+      add(new THREE.OctahedronGeometry(0.75, 0), robe, 0, 3.95, 0);
+      add(new THREE.ConeGeometry(0.22, 1.0, 5), horn, -0.55, 4.75, 0, 0, 0, 0.45);
+      add(new THREE.ConeGeometry(0.22, 1.0, 5), horn, 0.55, 4.75, 0, 0, 0, -0.45);
+      add(new THREE.TorusGeometry(2.1, 0.12, 8, 28), neon, 0, 3.8, -0.7, 0, 0, 0, 'DemonHalo');
+      add(new THREE.BoxGeometry(0.18, 2.8, 0.14), neon, -1.65, 2.6, 0.6, 0.3, 0, 0.25);
+      add(new THREE.BoxGeometry(0.18, 2.8, 0.14), neon, 1.65, 2.6, 0.6, 0.3, 0, -0.25);
+      return g;
+    }
+    return origMakeEnemy(type);
+  };
+
+  // ---- 攻撃・ダメージ・撃破報酬・ガードパリィの強化フック ----
+  EX.onPlayerSwing = function () {
+    const ik = K(), w = IK.weapon();
+    combo.step = combo.timer > 0 ? (combo.step % 3) + 1 : 1;
+    combo.timer = 1.6;
+    if (w && w.kind === 'blade') {
+      EX.spawnSlashArc(ik.weapon, combo.step);
+      // 聖剣・アストラルカリバーは通常振りでも光の斬撃波が飛ぶ！
+      if (w.wave) EX.castExtraSkill({ kind: 'ex_wave', power: w.dmg * 0.65 });
+    }
+    return combo.step === 3 ? { mult: 1.45, radius: w.range + 0.6 } : { mult: 1 + (combo.step - 1) * 0.12 };
+  };
+
+  EX.onEnemyDamaged = function (en, dmg, crit) {
+    combo.count++;
+    combo.timer = 2.6;
+    const w = IK.weapon();
+    if (w && w.burn && !en.dead) {
+      en.hp -= dmg * 0.18;
+      EX.spawnDmgNum(en.x, en.y + en.def.height + 0.6, en.z, Math.round(dmg) + '🔥', 'fire');
+    } else {
+      EX.spawnDmgNum(en.x, en.y + en.def.height + 0.4, en.z, crit ? Math.round(dmg) + ' CRIT!' : String(Math.round(dmg)), crit ? 'crit' : '');
+    }
+    if (w && w.drain) {
+      const ik = K();
+      ik.hp = Math.min(IK.maxHp(ik), ik.hp + dmg * w.drain);
+    }
+  };
+
+  EX.onEnemyKilled = function (en) {
+    if (en && en.def && en.def.boss) {
+      const ik = K();
+      ui('banner', en.def.name + ' 撃破！', '莫大な報酬を手に入れた！', true, 'BOSS DEFEATED');
+      snd('upgrade');
+      if (en.def.rewardWeapon && !ik.owned[en.def.rewardWeapon]) {
+        ik.owned[en.def.rewardWeapon] = 1;
+        const rw = D.WEAPONS[en.def.rewardWeapon];
+        if (rw) ui('msg', 'ボス討伐報酬！ 伝説武器【' + rw.name + '】を獲得した（［Tab］冒険者カードから装備可能）！', 'good');
+      }
+    }
+  };
+
+  EX.filterIncomingDamage = function (dmg, cause) {
+    const rt = IK.rt, p = IK.p;
+    if (dodge.invuln > 0) {
+      EX.spawnDmgNum(p.x, p.y + 1.4, p.z, 'DODGE!', 'magic');
+      return 0;
+    }
+    if (guard.active) {
+      const dtSince = (rt ? rt.t : 0) - guard.downAt;
+      if (dtSince <= 0.30) {
+        // ジャストパリィ成功！
+        p.stamina = Math.min(S.STAMINA_MAX || 150, p.stamina + 35);
+        snd('upgrade');
+        ui('msg', '★ ジャストパリィ！ 攻撃を弾き返した！', 'good');
+        EX.spawnDmgNum(p.x, p.y + 1.5, p.z, 'JUST PARRY!', 'crit');
+        // 周囲の敵をスタン
+        for (const en of rt.enemies) {
+          if (!en.dead && Math.hypot(en.x - p.x, en.z - p.z) < 5.5) en.stunT = Math.max(en.stunT, 1.8);
+        }
+        return 0;
+      }
+      // 通常ガード（75%カット）
+      snd('hit', { vol: 0.5 });
+      return dmg * 0.25;
+    }
+    return dmg;
+  };
 })(SKY);
 
 /* ==== 99_boot.js ====

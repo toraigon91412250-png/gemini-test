@@ -30,6 +30,7 @@
     if (magic && rt.sealT > 0) { ui('msg', '大召喚の反動で魔法が使えない（あと' + Math.ceil(rt.sealT) + '秒）', 'warn'); snd('deny'); return; }
     if (magic && rt.buffs.rage > 0) { ui('msg', '狂化中は魔法が使えない', 'warn'); snd('deny'); return; }
     const mpc = IK.mpCost(ik, sk), stc = IK.stCost(ik, sk);
+    if (sk.kind && sk.kind.indexOf('ex_') === 0 && IK.ex && IK.ex.castExtraSkill) { IK.ex.castExtraSkill(sk); return; }
     if (sk.kind === 'explosion') {
       if (ik.mp < IK.maxMp(ik) * 0.7) { ui('msg', '魔力が足りない。爆裂魔法には最大魔力の7割以上が必要だ', 'warn'); snd('deny'); return; }
       if (rt.chant) return;
@@ -229,6 +230,7 @@
     if (!sk) return;
     const mf = IK.mfx();
     if (!mf) { ui('msg', '開発者ツール: この環境では魔法の演出が使えない', 'warn'); return; }
+    if (sk.kind && sk.kind.indexOf('ex_') === 0 && IK.ex && IK.ex.castExtraSkill) { IK.ex.castExtraSkill(sk); return; }
     if (sk.kind === 'explosion') {
       const pt = groundPoint(sk.dist), dist = Math.hypot(pt.x - p.x, pt.z - p.z);
       const ex = mf.explosion(pt.x, pt.y, pt.z, sk.r, { chant: S.IK_EXPLOSION_CHANT, from: handPos(), near: 1 });

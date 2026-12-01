@@ -241,7 +241,9 @@
     el.region.textContent = place;
     const hh = Math.floor(st.hour), mm = Math.floor((st.hour - hh) * 60);
     el.clock.textContent = st.day + '日目 ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
-    el.weather.textContent = rt.area === 'heaven' ? '雲の上' : IK.isNight() ? '夜' : '晴れ';
+    const exSt = D.EX_STAGES && D.EX_STAGES[rt.area];
+    if (exSt) { el.region.textContent = exSt.name; el.weather.textContent = exSt.weather; }
+    else el.weather.textContent = rt.area === 'heaven' ? '雲の上' : IK.isNight() ? '夜' : '晴れ';
     S.ui.setGauge(el.hp, el.hpNum, ik.hp, mhp, { low: 0.3, warn: el.hpWarn, lowText: '危険' });
     S.ui.setGauge(el.st, el.stNum, p.stamina, 100, { low: 0.25, out: 0.02, warn: el.stWarn, lowText: '残りわずか', outText: '息切れ' });
     el.vitals.classList.toggle('low', low);
