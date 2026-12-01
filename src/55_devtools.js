@@ -129,6 +129,7 @@
     h += sub('敵（町と町のまわりだけ）') + note('いま ' + X.enemyCount() + '体。' + (IKs.rt && IKs.rt.area !== 'town' ? '天界では出せない。' : ''));
     h += row(Object.keys(KD.ENEMIES).map(k => dbtn('iketype:' + k, KD.ENEMIES[k].name, S.dev.ikSpawnType === k ? 'on' : 'ghost')).join(''));
     h += row('数 ' + [1, 3, 5, 10].map(n => dbtn('en:' + n, n + '体', S.dev.spawnN === n ? 'on' : 'ghost')).join('') + dbtn('ikspawn', '目の前に出す') + dbtn('ikkill', '敵を全部倒す', 'ghost'));
+    h += sub('★名物ボスイベント即呼び出し') + row(dbtn('ikboss:dullahan', '首なし騎士（デュラハン）を召喚') + dbtn('ikboss:destroyer', '超巨大移動要塞デストロイヤー出撃！'));
     h += row(chk('peaceful', '敵が攻撃してこない（詠唱中断なし）') + chk('god', '無敵'));
     return h;
   }
@@ -258,6 +259,7 @@
       case 'iketype': D.ikSpawnType = a; break;
       case 'en': D.spawnN = parseInt(a, 10); S.devSave(); break;
       case 'ikspawn': { if (!X) break; const err = X.spawn(D.ikSpawnType || 'goblin', D.spawnN || 3); if (err) { ui.msg(err, 'warn'); break; } close = true; break; }
+      case 'ikboss': { if (!X) break; const err = X.summonBossEvent(a); if (err) { ui.msg(err, 'warn'); break; } close = true; break; }
       case 'ikkill': { if (!X) break; const n = X.killAll(); ui.msg('開発者ツール: 敵を ' + n + '体 倒した', 'warn'); break; }
       case 'magic': case 'magicall': {
         const IKs = S.isekai;

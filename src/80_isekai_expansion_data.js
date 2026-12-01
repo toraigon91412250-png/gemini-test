@@ -87,6 +87,16 @@
       hp: 1500, dmg: 44, speed: 5.2, range: 5.2, sight: 50, cd: 2.0, radius: 2.8, height: 4.6,
       exp: 620, gold: [680, 919], col: 0xd93018, rewardWeapon: 'flamesword', specialCd: 4.0
     },
+    boss_dullahan: {
+      name: '漆黒の首なし騎士・デュラハン', title: '魔王軍幹部 襲来', boss: true, undead: true,
+      hp: 1350, dmg: 38, speed: 5.0, range: 3.8, sight: 55, cd: 1.7, radius: 1.5, height: 3.8,
+      exp: 550, gold: [650, 900], rewardWeapon: 'scythe', specialCd: 4.5
+    },
+    boss_destroyer: {
+      name: '超巨大移動要塞・デストロイヤー', title: '古代の歩く破壊兵器', boss: true,
+      hp: 3600, dmg: 46, speed: 2.2, range: 7.5, sight: 140, cd: 2.6, radius: 7.2, height: 15.0,
+      exp: 1600, gold: [2200, 3000], rewardWeapon: 'excalibur', specialCd: 4.2
+    },
     boss_demon: {
       name: '星界の魔王・アストラルロード', title: '星天の無限闘技場 FINAL BOSS', boss: true,
       hp: 2400, dmg: 54, speed: 5.8, range: 4.5, sight: 55, cd: 1.7, radius: 2.0, height: 4.8,
@@ -96,6 +106,8 @@
 
   // ---- 新クエスト ----
   const NEW_QUESTS = [
+    { id: 'q_dullahan', name: '【緊急】城門前の首なし騎士を討伐せよ', type: 'boss', target: 'boss_dullahan', n: 1, reward: 1000, exp: 500, minLv: 1, desc: '夜になると町の南門外に魔王軍幹部デュラハンが現れる。水魔法やジャストパリィを駆使してタイマンで撃破せよ！' },
+    { id: 'q_destroyer', name: '【超緊急】移動要塞デストロイヤー迎撃戦', type: 'boss', target: 'boss_destroyer', n: 1, reward: 2500, exp: 1400, minLv: 1, desc: '町の外の平地に巨大な歩く要塞が迫っている！左右の脚・砲塔・障壁コアを部位破壊して中枢を叩き潰せ！' },
     { id: 'q_ruins_boss', name: '【蒼穹の遺跡】守護巨兵の討伐', type: 'boss', target: 'boss_guardian', n: 1, reward: 600, exp: 300, minLv: 1, desc: '町の広場にある青い転移門から「蒼穹の古代遺跡」へ向かい、守護巨兵アークガーディアンを倒せ。' },
     { id: 'q_volcano_boss', name: '【紅蓮の火山】焔竜イグニス討伐', type: 'boss', target: 'boss_dragon', n: 1, reward: 1200, exp: 600, minLv: 1, desc: '赤い転移門から「紅蓮の火山渓谷」へ向かい、焔竜イグニスドレイクを打ち倒せ。' },
     { id: 'q_abyss_boss', name: '【星天の闘技場】星界の魔王を撃破せよ', type: 'boss', target: 'boss_demon', n: 1, reward: 2500, exp: 1200, minLv: 1, desc: '紫の転移門から「星天の無限闘技場」へ挑み、Wave 5 に降臨する魔王アストラルロードを討伐せよ。' }

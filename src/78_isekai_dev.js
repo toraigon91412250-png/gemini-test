@@ -148,6 +148,11 @@
     }
     return null;
   };
+  X.summonBossEvent = which => {
+    if (!IK.inWorld()) return '異世界にいるときだけ使える';
+    if (IK.ex && IK.ex.summonBossEvent) return IK.ex.summonBossEvent(which);
+    return 'イベントモジュールが見つからない';
+  };
   X.killAll = () => {
     if (!IK.inWorld()) return 0;
     let n = 0;
