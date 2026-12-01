@@ -117,7 +117,8 @@
         let best = null, bs = -1;
         for (const en of rt.enemies) {
           if (en.dead) continue;
-          const ex = en.x - e.x, ey = en.y + en.def.height * 0.5 - e.y, ez = en.z - e.z, dist = Math.hypot(ex, ey, ez);
+          const ty = S.clamp(e.y, en.y + 0.5, en.y + en.def.height);
+          const ex = en.x - e.x, ey = ty - e.y, ez = en.z - e.z, dist = Math.hypot(ex, ey, ez);
           if (dist > sk.range) continue;
           const dot = (ex * d.x + ey * d.y + ez * d.z) / (dist || 1);
           if (dot < 0.8) continue;
@@ -297,7 +298,7 @@
       let done = false, hitEn = null;
       for (const en of rt.enemies) {
         if (en.dead) continue;
-        if (Math.hypot(en.x - b.x, en.y + en.def.height * 0.6 - b.y, en.z - b.z) < en.def.radius + 0.6) { hitEn = en; done = true; break; }
+        if (b.y >= en.y - 0.6 && b.y <= en.y + en.def.height + 0.8 && Math.hypot(en.x - b.x, en.z - b.z) < en.def.radius + 0.7) { hitEn = en; done = true; break; }
       }
       const g = W.groundAt(b.x, b.z);
       const timeout = b.t > 2.5;

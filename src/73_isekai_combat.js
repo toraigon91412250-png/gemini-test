@@ -185,7 +185,8 @@
     const targets = [];
     for (const en of rt.enemies) {
       if (en.dead) continue;
-      const ex = en.x - e.x, ey = (en.y + en.def.height * 0.6) - e.y, ez = en.z - e.z;
+      const ty = S.clamp(e.y, en.y + 0.4, en.y + en.def.height);
+      const ex = en.x - e.x, ey = ty - e.y, ez = en.z - e.z;
       const dist = Math.hypot(ex, ey, ez);
       if (o.radius) { if (Math.hypot(ex, ez) < o.radius + en.def.radius) targets.push(en); continue; }
       if (dist > w.range + en.def.radius + 0.4) continue;
