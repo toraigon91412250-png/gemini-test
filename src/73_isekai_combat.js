@@ -132,8 +132,11 @@
     if (hit('Space') && rt.onGround) { rt.vy = JUMP; rt.onGround = false; snd('jump', { vol: 0.6 }); }
     posTmp.x = p.x + rt.vx * dt; posTmp.z = p.z + rt.vz * dt; posTmp.y = p.y;
     if (rt.area === 'heaven') {
-      const d = Math.hypot(posTmp.x, posTmp.z);
-      if (d > 26.5) { posTmp.x *= 26.5 / d; posTmp.z *= 26.5 / d; if (!rt.msgCool.edgeH) { rt.msgCool.edgeH = 1; ui('msg', '足元は雲の海だ。これ以上は進めない'); } }
+      if (W.clampHeaven) { W.clampHeaven(posTmp, rt); }
+      else {
+        const d = Math.hypot(posTmp.x, posTmp.z);
+        if (d > 26.5) { posTmp.x *= 26.5 / d; posTmp.z *= 26.5 / d; if (!rt.msgCool.edgeH) { rt.msgCool.edgeH = 1; ui('msg', '足元は雲の海だ。これ以上は進めない'); } }
+      }
     } else {
       const B = W.BOUND - 5;
       if (Math.abs(posTmp.x) > B || Math.abs(posTmp.z) > B) { posTmp.x = S.clamp(posTmp.x, -B, B); posTmp.z = S.clamp(posTmp.z, -B, B); if (rt.t - (rt.msgCool.edge || -9) > 5) { rt.msgCool.edge = rt.t; ui('msg', 'この先は深い森で、迷子になりそうだ。引き返そう'); } }
