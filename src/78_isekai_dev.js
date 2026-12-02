@@ -80,7 +80,7 @@
     fixHpMp(ik);
   };
   // ---- 進行（借金・ニーナ・印・依頼） ----
-  X.PROGRESS_FLAGS = [['visitedTown', '町に来たことがある'], ['explosionHint', '爆裂魔法の覚え方を知っている（ニーナ）'], ['sawExplosion', 'ニーナの爆裂を見た（騒音の依頼が出る）'], ['boomTip', '爆裂の案内を見た'], ['letterKnown', '祈りの手紙を知っている（ロイドの依頼が出る）']];
+  X.PROGRESS_FLAGS = [['visitedTown', '町に来たことがある'], ['explosionHint', '爆裂魔法の覚え方を知っている（ニーナ）'], ['sawExplosion', 'ニーナの爆裂を見た（騒音の依頼が出る）'], ['boomTip', '爆裂の案内を見た']];
   X.flag = (k, on) => { const ik = K(); if (on) ik.flags[k] = 1; else delete ik.flags[k]; };
   X.reset = what => {
     const ik = K();
@@ -118,7 +118,6 @@
     ['marsh', '湿った草原の奥（親分）', 'town', 150, 270, Math.PI],
     ['gate', '町の東の門の外', 'town', 118, -12, -Math.PI / 2],
     ['rocks', '西の岩場（山猫）', 'town', -215, -130, 2.3],
-    ['tavern', '酒場の隅（ロイド）', 'town', -3, -37, 0],
     ['ruins', '★新ステージ：蒼穹の古代遺跡', 'ruins', 0, 46, 0],
     ['volcano', '★新ステージ：紅蓮の火山渓谷', 'volcano', 0, 52, 0],
     ['abyss', '★新ステージ：星天の無限闘技場', 'abyss', 0, 36, 0],

@@ -82,7 +82,7 @@
   };
   const K = () => S.state.isekai;
   IK.advId = ik => (ik.adv && ik.job && D.JOBS[ik.job].adv) || null;
-  IK.jobName = ik => !ik.registered ? '未登録' : ik.adv ? D.ADV[IK.advId(ik)].name : D.JOBS[ik.job].name;
+  IK.jobName = ik => !ik.registered ? '駆け出し冒険者' : ik.adv ? D.ADV[IK.advId(ik)].name : D.JOBS[ik.job].name;
   IK.stat = function (ik, k) {
     let v = ik.stats ? ik.stats[k] : 8;
     if (k === 'luk' && ik.skills.s_luck) v += 5;
@@ -165,7 +165,7 @@
     if (D.ADV[choice]) { if (IK.eligibleAdv(ik).indexOf(choice) < 0) return false; job = D.ADV[choice].base; adv = true; }
     if (!D.JOBS[job]) return false;
     ik.gold -= D.REG_FEE;
-    ik.registered = true; ik.job = job; ik.adv = adv; ik.sp = D.START_SP; ik.lv = 1; ik.exp = 0;
+    ik.registered = true; ik.job = job; ik.adv = adv; ik.sp = (ik.sp || 0) + D.START_SP;
     if (adv) { const u = D.ADV[choice].unique; ik.skills[u] = 1; IK.autoSlot(ik, u); }
     const wpn = D.JOBS[job].weapon;
     ik.owned[wpn] = 1; ik.weapon = wpn;
@@ -188,10 +188,6 @@
   // ---- 経験値とお金 ----
   IK.gainExp = function (n) {
     const ik = K();
-    if (!ik.registered) {
-      if (!ik.noExpTip) { ik.noExpTip = true; ui('tip', '冒険者カードがないので、経験値が記録されない。町のギルドで冒険者登録をしよう。'); }
-      return;
-    }
     if (ik.lv >= D.MAX_LV) return;
     ik.exp += Math.round(n);
     let up = 0;
@@ -288,10 +284,9 @@
   };
   // 天界から町へ。ルミナの転送はたまにずれる
   IK.toTown = function () {
-    const r = rand();
-    const mis = r < 0.15 ? 'farm' : r < 0.27 ? 'outside' : null;
+    const mis = null;
     IK.transit = true;
-    IK.whiteFade('<div class="fbig">異世界へ</div><div class="fsub">ルミナ「いってらっしゃーい！ ……あ、座標ちょっとずれたかも」</div>', 1500, () => {
+    IK.whiteFade('<div class="fbig">異世界へ</div><div class="fsub">ルミナ「いってらっしゃーい！ 町の広場にバッチリ送っておいたわよ！」</div>', 1500, () => {
       IK.transit = false;
       IK.setArea('town', IK.spawnPoint('town', mis));
       const ik = K();

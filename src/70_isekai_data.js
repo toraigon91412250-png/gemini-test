@@ -123,25 +123,18 @@
     ale: { name: '安い酒', price: 5, sell: 2, desc: '酒場で買える。女神ルミナが欲しがる。' },
     cabbage: { name: 'キャベツ', sell: 12, desc: 'よく跳ねる、活きのいいキャベツ。この町では高く売れる。' },
     pelt: { name: '山猫の毛皮', sell: 26, desc: '牙ひげの山猫の毛皮。ギルドが高めに買い取ってくれる。' },
-    reply: { name: '返事の手紙', sell: 0, desc: '誰かから預かった、返事の手紙。濡らさないこと。' },
     frogmeat: { name: 'カエルの肉', sell: 7, desc: '巨大カエルの肉。鶏肉みたいな味がするらしい。' },
     fang: { name: 'ゴブリンの牙', sell: 5, desc: 'ゴブリンの牙。ギルドで買い取ってくれる。' },
     bone: { name: '古い骨', sell: 4, desc: 'さまよう骸骨のかけら。' },
     herb: { name: '薬草', sell: 3, desc: '草原に生えている薬草。採集の依頼に使う。' },
     parcel: { name: '預かった荷物', sell: 0, desc: '配達の依頼で預かった荷物。勝手に開けてはいけない。' },
     undies: { name: '誰かの下着', sell: 1, desc: 'なぜか盗めてしまった。持っていると受付嬢の目が冷たい。' },
-    // 魔道具店の変な品物
-    egg_stone: { name: '温めると爆発する石', price: 45, sell: 5, desc: '店主いわく「たぶん爆発します」。使い道は不明。', weird: true },
-    quill: { name: '勝手にしゃべる羽根ペン', price: 120, sell: 3, desc: '書いた文字に文句を言う。うるさい。', weird: true },
-    lamp3: { name: '三日に一度だけ光るランプ', price: 80, sell: 4, desc: '三日に一度、ほんの一瞬だけ光る。', weird: true },
-    chest_x: { name: '絶対に開かない宝箱', price: 150, sell: 2, desc: '中身はだれも知らない。', weird: true },
-    frog_flute: { name: 'カエル寄せの笛', price: 60, sell: 6, desc: '吹くとカエルが集まってくるらしい。危ない。', weird: true },
-    // 死霊術師だけに出す品物
+        // 死霊術師だけに出す品物
     catalyst: { name: '死霊術の触媒', price: 90, sell: 20, desc: '呼び出したアンデッドが倍の時間とどまる。持っているだけで効く。', necro: true },
     bone_ring: { name: '骨の指輪', price: 140, sell: 30, desc: '吸い取る力が5割増しになる。持っているだけで効く。', necro: true },
     black_cloak: { name: '黒い外套', price: 160, sell: 30, desc: '最大魔力が20増える。持っているだけで効く。', necro: true }
   };
-  D.ITEM_ORDER = ['potion', 'ether', 'ale', 'cabbage', 'frogmeat', 'fang', 'bone', 'pelt', 'herb', 'parcel', 'reply', 'undies', 'egg_stone', 'quill', 'lamp3', 'chest_x', 'frog_flute', 'catalyst', 'bone_ring', 'black_cloak'];
+  D.ITEM_ORDER = ['potion', 'ether', 'ale', 'cabbage', 'frogmeat', 'fang', 'bone', 'pelt', 'herb', 'parcel', 'undies', 'catalyst', 'bone_ring', 'black_cloak'];
 
   D.WEAPONS = {
     shortsword: { name: '短い剣', dmg: 10, cd: 0.5, range: 2.6, price: 0, kind: 'blade' },
@@ -161,7 +154,7 @@
   };
   D.SHOP_WEAPONS = ['dagger', 'staff', 'mace', 'longsword', 'greatsword', 'wand', 'mithril'];
   D.SHOP_ARMORS = ['leather', 'chain', 'plate'];
-  D.MAGIC_SHOP = ['potion', 'ether', 'egg_stone', 'quill', 'lamp3', 'chest_x', 'frog_flute'];
+  D.MAGIC_SHOP = ['potion', 'ether'];
   D.NECRO_SHOP = ['catalyst', 'bone_ring', 'black_cloak'];
 
   // 敵（H: 体力を調整。前は魔法使いのLv1が火→炎の2発で巨大カエルを倒せて、ゴブリンは1発だった。いまは序盤で数秒〜十数秒の戦い。測定は tests/t_h_bal.js）
@@ -206,7 +199,6 @@
     { id: 'q_skeleton2', type: 'kill', target: 'skeleton', n: 8, name: '墓地の大掃除', reward: 230, exp: 150, minLv: 7, desc: '夜の墓地の骸骨を8体。聖職者の浄化ならあっという間だそうです。' },
     { id: 'q_lynx', type: 'kill', target: 'lynx', n: 2, name: '牙ひげの山猫', reward: 320, exp: 240, minLv: 8, desc: '町の西の岩場に、家畜を襲う大きな山猫がいます。素早いので、飛びかかる前の構えを見て下がってください。' },
     { id: 'q_watch', type: 'watch', name: '爆裂の観察記録', reward: 35, exp: 40, minLv: 2, desc: '東の丘の爆音の「記録」を取りたい、と学者さんが言っています。正午に丘の近くで、爆発を見届けてきてください（丘から150m以内）。' },
-    { id: 'q_letter', type: 'talk', npc: 'royd', once: true, needFlag: 'letterKnown', name: '届かなかった祈りの返事', reward: 150, exp: 120, desc: '空の下の誰かが、行方知れずの人を想って手紙を書いたらしい。酒場の隅にいる元・飛行艇乗りのロイドさんと話してきてください。' }
   );
   D.QUEST = {}; D.QUESTS.forEach(q => { D.QUEST[q.id] = q; });
 

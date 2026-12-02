@@ -31,8 +31,8 @@
     const mhp = IK.maxHp(ik), mmp = IK.maxMp(ik);
     let h = '<div class="cols"><div>';
     h += '<div class="ikcardhead"><div class="ikjobname">' + esc(IK.jobName(ik)) + '</div><div>Lv <b>' + ik.lv + '</b></div></div>';
-    if (ik.registered) h += '<div class="lbl"><span>経験値</span><span class="num">' + ik.exp + ' / ' + D.needExp(ik.lv) + '</span></div>' + bar(ik.exp, D.needExp(ik.lv));
-    else h += '<p class="small warn">まだ冒険者登録をしていない。町の冒険者ギルドの受付で登録しよう（' + D.REG_FEE + 'G）。</p>';
+    h += '<div class="lbl"><span>経験値</span><span class="num">' + ik.exp + ' / ' + D.needExp(ik.lv) + '</span></div>' + bar(ik.exp, D.needExp(ik.lv));
+    if (!ik.registered) h += '<p class="small dim">ギルドで冒険者登録（' + D.REG_FEE + 'G）すると、好きな職業に転職＆依頼を受注できます。</p>';
     h += '<div class="lbl"><span>体力</span><span class="num">' + Math.ceil(ik.hp) + ' / ' + mhp + '</span></div>' + bar(ik.hp, mhp);
     h += '<div class="lbl"><span>魔力</span><span class="num">' + Math.floor(ik.mp) + ' / ' + mmp + '</span></div>' + bar(ik.mp, mmp, 'mp');
     if (ik.stats) { h += '<table class="ikstats">'; for (const [k, nm] of D.STATS) h += '<tr><td>' + nm + '</td><td class="num"><b>' + IK.stat(ik, k) + '</b></td></tr>'; h += '</table>'; }
@@ -256,7 +256,7 @@
     el.hazard.textContent = stt.join('　');
     // 魔力・レベル・お金
     S.ui.setGauge($('ikMpBar'), $('ikMpNum'), ik.mp, mmp, { floor: true, low: 0.2, warn: $('ikMpWarn'), lowText: '残りわずか' });
-    const lv = $('ikLv'); if (lv) lv.textContent = IK.jobName(ik) + '　Lv ' + ik.lv + (ik.sp > 0 && ik.registered ? '　SP ' + ik.sp : '');
+    const lv = $('ikLv'); if (lv) lv.textContent = IK.jobName(ik) + '　Lv ' + ik.lv + (ik.sp > 0 ? '　SP ' + ik.sp : '');
     const need = D.needExp(ik.lv);
     S.ui.setGauge($('ikExpBar'), $('ikExpNum'), ik.registered ? ik.exp : 0, need, { floor: true, text: !ik.registered ? 'ギルド登録で使える' : ik.lv >= D.MAX_LV ? '最大' : undefined });
     const gd = $('ikGold'); if (gd) gd.textContent = ik.gold + 'G' + (ik.debt > 0 ? '（借金 ' + ik.debt + 'G）' : '');

@@ -358,8 +358,8 @@
     for (const en of enemiesIn(pt.x, pt.z, sk.r)) { damageEnemy(en, sk.pow * c.pm, {}); n++; }
     // 自分も巻き込まれる
     if (Math.hypot(pt.x - p.x, pt.z - p.z) < sk.r * 0.6) IK.hurt(IK.maxHp(ik) * 0.5, '自分の爆裂魔法', false, true);
-    rt.collapseT = 25;
-    ui('msg', '「エクス——……爆裂ッ！！」 ' + (n ? n + '体の敵を巻き込んだ。' : '') + '魔力を使い果たして、その場に倒れこんだ…', 'warn');
+    rt.collapseT = 6;
+    ui('msg', '「エクス——……爆裂ッ！！」 ' + (n ? n + '体の敵を巻き込んだ。' : '') + '魔力を使い果たして倒れこんだ（6秒で回復／［T］魔力ポーションで即復活！）', 'warn');
     ik.flags.castExplosion = (ik.flags.castExplosion || 0) + 1;
     // 町の中で撃った
     if (rt.area === 'town' && Math.max(Math.abs(pt.x), Math.abs(pt.z)) < W.TOWN + 6) {

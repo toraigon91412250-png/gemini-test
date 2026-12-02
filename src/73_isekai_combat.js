@@ -57,6 +57,8 @@
       for (let i = 0; i < 5; i++) if (hit('Digit' + (i + 1))) IK.cast(i);
       if (hit('KeyR')) IK.useItem('potion');
       if (hit('KeyT')) IK.useItem('ether');
+    } else if (hit('KeyT') && (ik.items.ether || 0) > 0) {
+      IK.useItem('ether'); rt.collapseT = 0; ui('msg', '魔力ポーションで即座に起き上がった！', 'good');
     }
     if (I.click && !S.uiBlocking) attack();
     if (rt.pendingMelee) { rt.pendingMelee.t -= dt; if (rt.pendingMelee.t <= 0) { const pm = rt.pendingMelee; rt.pendingMelee = null; meleeHit(pm); } }
